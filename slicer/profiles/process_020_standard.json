@@ -1,0 +1,16 @@
+{
+  "type": "process",
+  "from": "User",
+  "name": "0.20mm Standard",
+  "layer_height": "0.2",
+  "initial_layer_print_height": "0.2",
+  "wall_loops": "3",
+  "top_shell_layers": "4",
+  "bottom_shell_layers": "4",
+  "sparse_infill_density": "20%",
+  "sparse_infill_pattern": "grid",
+  "outer_wall_speed": "180",
+  "inner_wall_speed": "250",
+  "sparse_infill_speed": "270",
+  "enable_support": "0"
+}

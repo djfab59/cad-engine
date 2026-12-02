@@ -1,0 +1,79 @@
+services:
+  cad-engine:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: cad-engine:latest
+    container_name: cad-engine
+    restart: unless-stopped
+    command: ["python3", "-m", "cad_engine.step_server"]
+    environment:
+      - PROJECTS_DIR=/projects
+      - MPLBACKEND=Agg
+    volumes:
+      - ${PROJECTS_DIR:-./cad-projects}:/projects
+      - ${CAD_ENGINE_DIR:-.}/cad_engine:/app/cad_engine:ro
+    networks:
+      - cad-internal
+
+  orca-slicer:
+    build:
+      context: .
+      dockerfile: Dockerfile.slicer
+    image: orca-slicer:latest
+    container_name: orca-slicer
+    restart: unless-stopped
+    command: ["python3", "/app/slicer/server.py"]
+    environment:
+      - PRINTERS_CONFIG=/app/printers.json
+    volumes:
+      - ${PROJECTS_DIR:-./cad-projects}:/projects
+      - ${CAD_ENGINE_DIR:-.}/slicer:/app/slicer:ro
+      - ${PRINTERS_CONFIG_HOST:-./printers.json}:/app/printers.json:ro
+    networks:
+      - cad-internal
+
+  cad-web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    image: cad-web:latest
+    container_name: cad-web
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+      - path: ${JEEDOM_ENV_FILE:-.env.jeedom}
+        required: false
+    environment:
+      - PROJECTS_DIR=/projects
+      - SLICER_URL=http://orca-slicer:8001
+      - PRINTERS_CONFIG=/app/printers.json
+    volumes:
+      - ${PROJECTS_DIR:-./cad-projects}:/projects:ro
+      - ${CAD_ENGINE_DIR:-.}/web:/app/web:ro
+      - ${CAD_ENGINE_DIR:-.}/tests:/app/tests:ro
+      - ${PRINTERS_CONFIG_HOST:-./printers.json}:/app/printers.json:ro
+    networks:
+      - proxy
+      - cad-internal
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: proxy
+      traefik.http.routers.cad.rule: Host(`${CAD_HOST:-cad.example.com}`)
+      traefik.http.routers.cad.entrypoints: https
+      traefik.http.routers.cad.tls.certresolver: letsencrypt
+      traefik.http.routers.cad.middlewares: auth@file
+      traefik.http.routers.cad.service: cad
+      traefik.http.routers.cad-pwa.rule: Host(`${CAD_HOST:-cad.example.com}`) && (Path(`/manifest.json`) || Path(`/sw.js`) || Path(`/favicon.ico`) || PathPrefix(`/static/icons/`))
+      traefik.http.routers.cad-pwa.entrypoints: https
+      traefik.http.routers.cad-pwa.tls.certresolver: letsencrypt
+      traefik.http.routers.cad-pwa.priority: "200"
+      traefik.http.routers.cad-pwa.service: cad
+      traefik.http.services.cad.loadbalancer.server.port: "8000"
+
+networks:
+  proxy:
+    external: true
+  cad-internal:
+    internal: true

@@ -1,0 +1,17 @@
+{
+  "printers": [
+    {
+      "id": "my_printer",
+      "name": "Ma Creality K1C (exemple)",
+      "short_name": "K1C",
+      "profile": "k1c.json",
+      "accelerations": {
+        "default": 10000,
+        "outer_wall": 5000,
+        "inner_wall": 8000,
+        "travel": 12000
+      },
+      "moonraker_url": "http://192.168.1.50:7125"
+    }
+  ]
+}

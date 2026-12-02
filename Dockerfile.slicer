@@ -1,0 +1,42 @@
+FROM ubuntu:24.04
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    PYTHONUNBUFFERED=1
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    curl \
+    python3 \
+    xvfb \
+    dbus-x11 \
+    libgl1 \
+    libglu1-mesa \
+    libegl1 \
+    libgtk-3-0 \
+    libwebkit2gtk-4.1-0 \
+    libnss3 \
+    libgbm1 \
+    libasound2t64 \
+    libxkbcommon0 \
+    libxcb-icccm4 \
+    libxcb-image0 \
+    libxcb-keysyms1 \
+    libxcb-randr0 \
+    libxcb-render-util0 \
+    libxcb-xinerama0 \
+    libxcb-cursor0 \
+    libfuse2t64 \
+    && rm -rf /var/lib/apt/lists/*
+
+ARG ORCA_VERSION=v2.5.3
+ARG ORCA_URL=https://github.com/OrcaSlicer/OrcaSlicer/releases/download/v2.5.3/OrcaSlicer_Linux_AppImage_Ubuntu2404_V2.5.3.AppImage
+
+WORKDIR /opt
+RUN curl -fsSL -o OrcaSlicer.AppImage "${ORCA_URL}" \
+    && chmod +x OrcaSlicer.AppImage \
+    && ./OrcaSlicer.AppImage --appimage-extract \
+    && mv squashfs-root /opt/orca-slicer \
+    && rm -f OrcaSlicer.AppImage
+
+WORKDIR /app
+CMD ["sleep", "infinity"]

@@ -1,0 +1,23 @@
+{
+  "type": "machine",
+  "from": "User",
+  "name": "Creality K1C 0.4",
+  "gcode_flavor": "klipper",
+  "curr_bed_type": "High Temp Plate",
+  "printable_area": ["0x0", "220x0", "220x220", "0x220"],
+  "printable_height": "250",
+  "nozzle_diameter": ["0.4"],
+  "use_relative_e_distances": "1",
+  "layer_gcode": "G92 E0",
+  "machine_max_speed_x": ["600", "200"],
+  "machine_max_speed_y": ["600", "200"],
+  "machine_max_acceleration_x": ["20000", "5000"],
+  "machine_max_acceleration_y": ["20000", "5000"],
+  "machine_max_acceleration_extruding": ["15000", "5000"],
+  "machine_max_acceleration_retracting": ["5000", "5000"],
+  "retraction_length": ["0.8"],
+  "retraction_speed": ["40"],
+  "z_hop": ["0.4"],
+  "machine_start_gcode": "RESET_PERCENT\nSKEW_PROFILE LOAD=SKEW_CALIBRATION\nSTART_PRINT EXTRUDER_TEMP=[nozzle_temperature_initial_layer] BED_TEMP=[bed_temperature_initial_layer_single]\nT[initial_no_support_extruder]\nM204 S2000\nM104 S[nozzle_temperature_initial_layer]\nG1 Z3 F600\nM83\nG92 E0\nG1 Z1 F600\n",
+  "machine_end_gcode": "END_PRINT\nRESET_PERCENT\n"
+}

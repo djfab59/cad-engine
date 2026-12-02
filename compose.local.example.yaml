@@ -1,0 +1,12 @@
+# Exemple d'override pour lancer cad-web en local sans Traefik :
+# docker compose -f compose.yaml -f compose.local.example.yaml up -d --build
+services:
+  cad-web:
+    ports:
+      - "8000:8000"
+    networks:
+      - cad-internal
+
+networks:
+  proxy:
+    external: false

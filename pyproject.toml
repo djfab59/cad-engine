@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cad-engine"
+version = "0.1.0"
+description = "Headless parametric CAD engine (build123d) + 4-view preview renderer + Web viewer"
+requires-python = ">=3.11"
+dependencies = [
+    "build123d",
+    "trimesh",
+    "matplotlib",
+    "numpy",
+    "fastapi",
+    "uvicorn[standard]",
+]
+
+[tool.setuptools.packages.find]
+include = ["cad_engine*"]

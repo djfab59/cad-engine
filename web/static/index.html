@@ -1,0 +1,2264 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>CAD Engine — Aperçu 3D</title>
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.json" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --measure: #fbbf24;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      height: 100dvh;
+      overflow: hidden;
+    }
+    aside {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .brand {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand h1 { font-size: 16px; font-weight: 700; color: var(--accent); }
+    .btn-sm {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .btn-sm:hover { border-color: var(--accent); color: var(--accent); }
+    .search-box {
+      padding: 10px 12px 6px;
+    }
+    .search-box input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      outline: none;
+    }
+    .search-box input:focus { border-color: var(--accent); }
+    .project-list { overflow-y: auto; padding: 8px 12px 12px; flex: 1; }
+    .project-group { margin-bottom: 10px; }
+    .project-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      padding: 6px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      user-select: none;
+    }
+    .project-title::-webkit-details-marker { display: none; }
+    .project-title:hover { background: rgba(255, 255, 255, 0.04); color: var(--text); }
+    .project-group[open] > .project-title { color: var(--text); margin-bottom: 4px; }
+    .project-count { font-size: 11px; font-weight: 500; color: var(--muted); }
+    .part-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .part-btn:hover { background: rgba(56, 189, 248, 0.08); }
+    .part-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    main {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      overflow: hidden;
+      min-width: 0;
+    }
+    header {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .menu-btn { display: none; }
+    .meta { font-size: 12px; color: var(--muted); min-width: 0; }
+    .meta strong {
+      color: var(--text);
+      font-size: 14px;
+      margin-right: 8px;
+      display: inline-block;
+    }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      text-decoration: none;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn.active {
+      border-color: var(--measure);
+      color: var(--measure);
+      background: rgba(251, 191, 36, 0.14);
+      font-weight: 600;
+    }
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0f172a;
+      font-weight: 600;
+    }
+    .btn.primary:hover { background: var(--accent-hover); color: #fff; }
+    .viewport {
+      position: relative;
+      flex: 1;
+      background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+      overflow: hidden;
+    }
+    #canvas-container, #png-container {
+      width: 100%;
+      height: 100%;
+    }
+    #png-container {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      background: #0f172a;
+    }
+    #png-container img {
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .empty {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 14px;
+      padding: 20px;
+      text-align: center;
+    }
+    .parts-panel {
+      display: none;
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      z-index: 10;
+      backdrop-filter: blur(6px);
+      max-width: calc(100vw - 20px);
+      font-size: 12px;
+    }
+    .parts-panel-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+    .part-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 3px 0;
+    }
+    .part-row label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .color-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .mini-dl {
+      display: flex;
+      gap: 4px;
+    }
+    .mini-dl a, .mini-dl button {
+      color: var(--accent);
+      background: transparent;
+      text-decoration: none;
+      font-size: 11px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 6px;
+      cursor: pointer;
+    }
+    .mini-dl a:hover, .mini-dl button:hover { border-color: var(--accent); }
+    #slicer-container {
+      display: none;
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      padding: 18px;
+      background: var(--bg);
+    }
+    .slicer-card {
+      max-width: 720px;
+      margin: 0 auto 16px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .slicer-card h2 { font-size: 16px; margin-bottom: 12px; color: var(--accent); }
+    .slicer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .field select, .field input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 9px;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+    .preset-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .slice-status {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid var(--accent);
+      display: none;
+    }
+    .slice-status.error {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: #ef4444;
+      color: #fecaca;
+    }
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .history-meta { font-size: 12px; color: var(--muted); line-height: 1.4; }
+    .history-meta strong { color: var(--text); font-size: 13px; }
+    .measure-hud {
+      display: none;
+      position: absolute;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid var(--measure);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      line-height: 1.45;
+      max-width: calc(100vw - 24px);
+      text-align: center;
+      z-index: 10;
+      backdrop-filter: blur(6px);
+      pointer-events: none;
+    }
+    .measure-hud strong { color: var(--measure); }
+    .gcode-hud {
+      display: none;
+      position: absolute;
+      left: 50%;
+      bottom: 12px;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      width: min(520px, calc(100vw - 24px));
+      z-index: 12;
+      backdrop-filter: blur(6px);
+    }
+    .gcode-hud input[type="range"] {
+      width: 100%;
+      margin: 6px 0;
+      accent-color: var(--accent);
+    }
+    .gcode-legend {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .gcode-legend button {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .gcode-legend button.hidden-cat {
+      opacity: 0.38;
+      text-decoration: line-through;
+    }
+    .backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.65);
+      z-index: 20;
+    }
+    .backdrop.open { display: block; }
+    .close-drawer-btn { display: none; }
+
+    @media (max-width: 768px) {
+      body { grid-template-columns: 1fr; }
+      aside {
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: 280px;
+        max-width: 85vw;
+        z-index: 30;
+        transform: translateX(-100%);
+        transition: transform 0.2s ease;
+        box-shadow: 4px 0 24px rgba(0, 0, 0, 0.5);
+      }
+      aside.open { transform: translateX(0); }
+      .menu-btn, .close-drawer-btn { display: inline-block; }
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="backdrop" id="backdrop"></div>
+  <aside id="drawer">
+    <div class="brand">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <img src="/static/icons/icon-192.png" alt="CAD Engine" style="width:24px;height:24px;border-radius:6px;" />
+        <h1>CAD Engine</h1>
+      </div>
+      <div style="display:flex;gap:5px;align-items:center;flex-shrink:0;">
+        <button class="btn-sm" id="toggle-import-btn" style="border-color:var(--accent);color:var(--accent);">+ 3D</button>
+        <button class="btn-sm" id="refresh-btn" title="Actualiser">↻</button>
+        <button class="btn-sm close-drawer-btn" id="close-drawer-btn" title="Fermer">✕</button>
+      </div>
+    </div>
+    <div id="import-stl-box" style="display:none;padding:10px 12px;border-bottom:1px solid var(--border);background:rgba(15,23,42,0.5);">
+      <div class="field" style="margin-bottom:8px;">
+        <label>Nom du projet</label>
+        <input type="text" id="imp-project" list="imp-projects-list" placeholder="ex: support_tel" autocomplete="off" />
+        <datalist id="imp-projects-list"></datalist>
+      </div>
+        <div class="field" style="margin-bottom:8px;">
+          <label>Fichier .stl, .3mf ou .step</label>
+          <input type="file" id="imp-file" accept=".stl,.3mf,.step,.stp" />
+        </div>
+      <button class="btn primary" id="imp-submit-btn" style="width:100%;">Importer</button>
+      <div id="imp-msg" style="font-size:12px;margin-top:6px;color:var(--muted);"></div>
+    </div>
+    <div class="search-box">
+      <input type="search" id="search-input" placeholder="Rechercher un projet..." autocomplete="off" />
+    </div>
+    <div class="project-list" id="project-list">Chargement...</div>
+    <div style="padding:10px 12px;border-top:1px solid var(--border);">
+      <button class="btn" id="printers-modal-btn" style="width:100%;" title="Statut et alimentation des imprimantes">⚡ Imprimantes</button>
+    </div>
+  </aside>
+
+  <main>
+    <header>
+      <div class="header-left">
+        <button class="btn menu-btn" id="menu-btn">Projets</button>
+        <div class="meta">
+          <strong id="current-title">Aucune piece</strong>
+          <span id="current-dims"></span>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="slicer-btn" style="display:none;">Slicer</button>
+        <button class="btn primary" id="lay-done-btn" style="display:none;">Valider l'orientation → Slicer</button>
+        <button class="btn" id="gcode-back-btn" style="display:none;">← Retour Slicer</button>
+        <button class="btn" id="measure-btn" style="display:none;">Mesurer</button>
+        <button class="btn" id="toggle-view-btn" style="display:none;">PNG 4 vues</button>
+        <button class="btn" id="wireframe-btn" style="display:none;">Filaire</button>
+        <button class="btn" id="reset-cam-btn" style="display:none;">Recentrer</button>
+        <span id="download-links" style="display:flex;gap:6px;"></span>
+      </div>
+    </header>
+    <div class="viewport">
+      <div class="empty" id="empty-state">Selectionnez une piece pour l'inspecter en 3D.</div>
+      <div id="canvas-container"></div>
+      <div id="png-container"><img id="preview-img" alt="Apercu 4 vues" /></div>
+      <div id="slicer-container">
+        <div class="slicer-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+            <h2 id="slicer-title" style="margin:0;">Slicer</h2>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span id="printer-status-bar" style="font-size:12px;color:var(--muted);"></span>
+              <button class="btn" id="slicer-back-btn">← Retour 3D</button>
+            </div>
+          </div>
+          <div class="slicer-grid">
+            <div class="field">
+              <label>Imprimante (0.4 mm)</label>
+              <select id="sl-printer" autocomplete="off">
+                <option value="k1c">Creality K1C</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Matiere</label>
+              <select id="sl-material" autocomplete="off">
+                <option value="PLA" selected>PLA (215° / 60°)</option>
+                <option value="PETG">PETG (245° / 80°)</option>
+                <option value="ABS">ABS (260° / 100°)</option>
+                <option value="TPU">TPU (225° / 50°)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Hauteur de couche</label>
+              <select id="sl-quality" autocomplete="off">
+                <option value="0.20">0.20 mm (Standard)</option>
+                <option value="0.16">0.16 mm (Fin)</option>
+                <option value="0.08">0.08 mm (Ultra fin)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Remplissage (%)</label>
+              <select id="sl-infill" autocomplete="off">
+                <option value="15">15 %</option>
+                <option value="20" selected>20 %</option>
+                <option value="40">40 %</option>
+                <option value="100">100 %</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Supports</label>
+              <select id="sl-supports" autocomplete="off">
+                <option value="none" selected>Aucun</option>
+                <option value="tree">Arborescents (auto)</option>
+                <option value="normal">Classiques (grille)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Vitesse de base</label>
+              <select id="sl-speed" autocomplete="off">
+                <option value="50">50 mm/s</option>
+                <option value="100">100 mm/s</option>
+                <option value="200" selected>200 mm/s</option>
+                <option value="400">400 mm/s</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="preset-row">
+            <button class="btn primary" id="lay-on-face-btn" type="button">Poser sur une face (3D)</button>
+            <button class="btn-sm" data-rot="0,0,0" type="button">Reinitialiser (0,0,0)</button>
+          </div>
+
+          <details style="margin-bottom:14px;border:1px solid var(--border);border-radius:8px;padding:8px 12px;background:rgba(15,23,42,0.45);">
+            <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);user-select:none;">⚙ Reglages avances (temperatures, motifs, parois, adherence, rotation)</summary>
+            <div class="slicer-grid" style="margin-top:12px;margin-bottom:4px;">
+              <div class="field">
+                <label>Temp. buse (°C)</label>
+                <input type="number" id="sl-nozzle-temp" value="215" min="170" max="310" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label>Temp. plateau (°C)</label>
+                <input type="number" id="sl-bed-temp" value="60" min="0" max="120" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label>Motif remplissage</label>
+                <select id="sl-infill-pattern" autocomplete="off">
+                  <option value="grid" selected>Grid (Quadrillage)</option>
+                  <option value="gyroid">Gyroid</option>
+                  <option value="rectilinear">Rectiligne</option>
+                  <option value="triangles">Triangles</option>
+                  <option value="honeycomb">Nid d'abeille</option>
+                  <option value="crosshatch">Crosshatch</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>1re / derniere couche</label>
+                <select id="sl-surface-pattern" autocomplete="off">
+                  <option value="concentric" selected>Concentrique</option>
+                  <option value="monotonic">Monotonique</option>
+                  <option value="monotonicline">Monotonique ligne</option>
+                  <option value="rectilinear">Rectiligne</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Parois (murs)</label>
+                <select id="sl-walls" autocomplete="off">
+                  <option value="2">2 parois</option>
+                  <option value="3" selected>3 parois</option>
+                  <option value="4">4 parois</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Couches dessus / dessous</label>
+                <select id="sl-shell-layers" autocomplete="off">
+                  <option value="3">3 couches</option>
+                  <option value="4" selected>4 couches</option>
+                  <option value="5">5 couches</option>
+                  <option value="6">6 couches</option>
+                  <option value="8">8 couches</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Adherence plateau</label>
+                <select id="sl-adhesion" autocomplete="off">
+                  <option value="skirt" selected>Jupe (Skirt)</option>
+                  <option value="brim">Bordure (Brim)</option>
+                  <option value="none">Aucune</option>
+                </select>
+              </div>
+              <div class="field" id="sl-skirt-field">
+                <label>Boucles de jupe</label>
+                <input type="number" id="sl-skirt-loops" value="3" min="1" max="10" autocomplete="off" />
+              </div>
+              <div class="field" id="sl-brim-field" style="display:none;">
+                <label>Largeur bordure (mm)</label>
+                <input type="number" id="sl-brim-width" value="5" min="1" max="20" step="1" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label>Patte d'elephant (mm)</label>
+                <select id="sl-elephant" autocomplete="off">
+                  <option value="0" selected>0.0 mm</option>
+                  <option value="0.1">0.10 mm</option>
+                  <option value="0.15">0.15 mm</option>
+                  <option value="0.2">0.20 mm</option>
+                </select>
+              </div>
+              <div class="field" id="sl-sup-angle-field" style="display:none;">
+                <label>Angle seuil support (°)</label>
+                <input type="number" id="sl-support-angle" value="40" min="20" max="60" step="5" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label>Lissage (Ironing)</label>
+                <select id="sl-ironing" autocomplete="off">
+                  <option value="no ironing" selected>Desactive</option>
+                  <option value="top">Surfaces superieures</option>
+                  <option value="all solid">Toutes couches pleines</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Rotation X / Y / Z (°)</label>
+                <div style="display:flex;gap:4px;">
+                  <input type="number" id="sl-rx" value="0" step="90" autocomplete="off" />
+                  <input type="number" id="sl-ry" value="0" step="90" autocomplete="off" />
+                  <input type="number" id="sl-rz" value="0" step="90" autocomplete="off" />
+                </div>
+              </div>
+            </div>
+          </details>
+          <button class="btn primary" id="run-slice-btn" style="width:100%;padding:10px;font-size:14px;">Generer le G-code</button>
+          <div class="slice-status" id="slice-status"></div>
+        </div>
+        <div class="slicer-card">
+          <h2>Historique des G-codes</h2>
+          <div id="slice-history" style="font-size:13px;color:var(--muted);">Aucun G-code genere pour cette piece.</div>
+        </div>
+      </div>
+      <div class="parts-panel" id="parts-panel"></div>
+      <div class="measure-hud" id="measure-hud"></div>
+      <div class="gcode-hud" id="gcode-hud">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong id="gcode-layer-label" style="color:var(--accent);">Couche 1 / 1</strong>
+          <span id="gcode-z-label" style="color:var(--muted);">Z = 0.00 mm</span>
+        </div>
+        <input type="range" id="gcode-slider" min="1" max="1" value="1" />
+        <div class="gcode-legend" id="gcode-legend">
+          <button type="button" data-cat="outer"><b style="color:#f97316;">■</b> Paroi ext</button>
+          <button type="button" data-cat="inner"><b style="color:#facc15;">■</b> Paroi int</button>
+          <button type="button" data-cat="infill"><b style="color:#ef4444;">■</b> Remplissage</button>
+          <button type="button" data-cat="surface"><b style="color:#38bdf8;">■</b> Dessus/Dessous</button>
+          <button type="button" data-cat="support"><b style="color:#34d399;">■</b> Support</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { TrackballControls } from 'three/addons/controls/TrackballControls.js';
+    import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+
+    const PALETTE = [0x38bdf8, 0xf97316, 0x34d399, 0xc084fc, 0xfacc15, 0x22d3ee];
+
+    const container = document.getElementById('canvas-container');
+    const pngContainer = document.getElementById('png-container');
+    const slicerContainer = document.getElementById('slicer-container');
+    const previewImg = document.getElementById('preview-img');
+    const emptyState = document.getElementById('empty-state');
+    const projectListEl = document.getElementById('project-list');
+    const searchInput = document.getElementById('search-input');
+    const titleEl = document.getElementById('current-title');
+    const dimsEl = document.getElementById('current-dims');
+    const downloadsEl = document.getElementById('download-links');
+    const partsPanel = document.getElementById('parts-panel');
+    const slicerBtn = document.getElementById('slicer-btn');
+    const layDoneBtn = document.getElementById('lay-done-btn');
+    const gcodeBackBtn = document.getElementById('gcode-back-btn');
+    const gcodeHud = document.getElementById('gcode-hud');
+    const gcodeSlider = document.getElementById('gcode-slider');
+    const measureBtn = document.getElementById('measure-btn');
+    const measureHud = document.getElementById('measure-hud');
+    const toggleViewBtn = document.getElementById('toggle-view-btn');
+    const wireframeBtn = document.getElementById('wireframe-btn');
+    const resetCamBtn = document.getElementById('reset-cam-btn');
+    const drawer = document.getElementById('drawer');
+    const backdrop = document.getElementById('backdrop');
+
+    function setDrawer(open) {
+      drawer.classList.toggle('open', open);
+      backdrop.classList.toggle('open', open);
+    }
+    document.getElementById('menu-btn').onclick = () => setDrawer(true);
+    document.getElementById('close-drawer-btn').onclick = () => setDrawer(false);
+    backdrop.onclick = () => setDrawer(false);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 5000);
+    camera.up.set(0, 0, 1);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.domElement.style.touchAction = 'none';
+    renderer.domElement.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      document.getElementById('gcode-layer-label').textContent = 'Contexte WebGL perdu (trop lourd) — rechargez la page';
+      emptyState.textContent = 'Contexte WebGL perdu — rechargez la page';
+      emptyState.style.display = 'flex';
+    });
+    container.appendChild(renderer.domElement);
+
+    const controls = new TrackballControls(camera, renderer.domElement);
+    controls.rotateSpeed = 2.5;
+    controls.zoomSpeed = 1.2;
+    controls.panSpeed = 0.8;
+    controls.dynamicDampingFactor = 0.2;
+
+    const grid = new THREE.GridHelper(200, 20, 0x475569, 0x334155);
+    grid.rotation.x = Math.PI / 2;
+    scene.add(grid);
+    scene.add(new THREE.AxesHelper(30));
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+    const dirLight1 = new THREE.DirectionalLight(0xffffff, 0.9);
+    dirLight1.position.set(100, -120, 150);
+    scene.add(dirLight1);
+    const dirLight2 = new THREE.DirectionalLight(0x93c5fd, 0.45);
+    dirLight2.position.set(-100, 120, -60);
+    scene.add(dirLight2);
+
+    // Loaded parts: [{ name, mesh, edges, triAdjacency, filesMap, colorHex }]
+    let loadedParts = [];
+    let combinedBox = new THREE.Box3();
+    let showingPng = false;
+    let showingSlicer = false;
+    let showingGcode = false;
+    let layOnFaceMode = false;
+    let gcodeLineObj = null;
+    let gcodeBBox = new THREE.Box3();
+    let gcodeSegments = [];
+    let gcodeHiddenCats = new Set();
+    let gcodeLayerEnds = [];
+    let gcodeLayerZs = [];
+    let currentPngUrl = null;
+    let currentProjectName = null;
+    let currentSliceTarget = null;
+    let currentGcodeName = null;
+    let restoringHash = false;
+    let slicesCacheByProject = {};
+    let measureMode = false;
+    let pointA = null;
+    let pointB = null;
+    const measureGroup = new THREE.Group();
+    scene.add(measureGroup);
+
+    const loader = new STLLoader();
+    const raycaster = new THREE.Raycaster();
+
+    function clearMeasureVisuals() {
+      while (measureGroup.children.length) {
+        const child = measureGroup.children.pop();
+        if (child.geometry) child.geometry.dispose();
+        if (child.material) child.material.dispose();
+      }
+    }
+
+    function resetMeasure(hudText) {
+      pointA = null;
+      pointB = null;
+      clearMeasureVisuals();
+      if (measureMode) {
+        measureHud.style.display = 'block';
+        measureHud.innerHTML = hudText || '<strong>Mode Mesure :</strong> touchez un pan (1 clic) ou 2 sommets (regle)';
+      } else {
+        measureHud.style.display = 'none';
+      }
+    }
+
+    function buildTriangleAdjacency(geometry) {
+      const pos = geometry.attributes.position;
+      const triCount = pos.count / 3;
+      const vertToTris = new Map();
+      const keyOf = (i) => `${pos.getX(i).toFixed(3)},${pos.getY(i).toFixed(3)},${pos.getZ(i).toFixed(3)}`;
+
+      for (let t = 0; t < triCount; t++) {
+        for (let k = 0; k < 3; k++) {
+          const key = keyOf(t * 3 + k);
+          let arr = vertToTris.get(key);
+          if (!arr) { arr = []; vertToTris.set(key, arr); }
+          arr.push(t);
+        }
+      }
+      const adj = Array.from({ length: triCount }, () => new Set());
+      for (const tris of vertToTris.values()) {
+        for (let i = 0; i < tris.length; i++) {
+          for (let j = i + 1; j < tris.length; j++) {
+            adj[tris[i]].add(tris[j]);
+            adj[tris[j]].add(tris[i]);
+          }
+        }
+      }
+      return adj;
+    }
+
+    function getTriNormal(pos, t) {
+      const a = new THREE.Vector3().fromBufferAttribute(pos, t * 3);
+      const b = new THREE.Vector3().fromBufferAttribute(pos, t * 3 + 1);
+      const c = new THREE.Vector3().fromBufferAttribute(pos, t * 3 + 2);
+      return b.sub(a).cross(c.sub(a)).normalize();
+    }
+
+    function analyzeCoplanarFace(partObj, startTri) {
+      const geometry = partObj.mesh.geometry;
+      const adj = partObj.triAdjacency;
+      const pos = geometry.attributes.position;
+      const n0 = getTriNormal(pos, startTri);
+      const p0 = new THREE.Vector3().fromBufferAttribute(pos, startTri * 3);
+      const visited = new Set([startTri]);
+      const queue = [startTri];
+
+      while (queue.length && visited.size < 5000) {
+        const cur = queue.shift();
+        for (const nb of adj[cur]) {
+          if (visited.has(nb)) continue;
+          const nNb = getTriNormal(pos, nb);
+          if (nNb.dot(n0) < 0.995) continue;
+          const pNb = new THREE.Vector3().fromBufferAttribute(pos, nb * 3);
+          if (Math.abs(pNb.sub(p0).dot(n0)) > 0.08) continue;
+          visited.add(nb);
+          queue.push(nb);
+        }
+      }
+
+      const upRef = Math.abs(n0.z) < 0.9 ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(1, 0, 0);
+      const u = new THREE.Vector3().crossVectors(upRef, n0).normalize();
+      const v = new THREE.Vector3().crossVectors(n0, u).normalize();
+
+      let minU = Infinity, maxU = -Infinity, minV = Infinity, maxV = -Infinity;
+      let area = 0;
+      const highlightPositions = [];
+      const va = new THREE.Vector3(), vb = new THREE.Vector3(), vc = new THREE.Vector3();
+
+      for (const t of visited) {
+        va.fromBufferAttribute(pos, t * 3);
+        vb.fromBufferAttribute(pos, t * 3 + 1);
+        vc.fromBufferAttribute(pos, t * 3 + 2);
+        for (const p of [va, vb, vc]) {
+          const pu = p.dot(u), pv = p.dot(v);
+          if (pu < minU) minU = pu;
+          if (pu > maxU) maxU = pu;
+          if (pv < minV) minV = pv;
+          if (pv > maxV) maxV = pv;
+          const offsetP = p.clone().addScaledVector(n0, 0.05);
+          highlightPositions.push(offsetP.x, offsetP.y, offsetP.z);
+        }
+        area += new THREE.Vector3().subVectors(vb, va).cross(new THREE.Vector3().subVectors(vc, va)).length() * 0.5;
+      }
+
+      const hGeo = new THREE.BufferGeometry();
+      hGeo.setAttribute('position', new THREE.Float32BufferAttribute(highlightPositions, 3));
+      const hMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.4, side: THREE.DoubleSide });
+      measureGroup.add(new THREE.Mesh(hGeo, hMat));
+
+      return { w: maxU - minU, h: maxV - minV, area };
+    }
+
+    function snapToNearestVertex(geometry, faceIndex, hitPoint) {
+      const pos = geometry.attributes.position;
+      let best = hitPoint.clone();
+      let bestDist = Infinity;
+      for (let k = 0; k < 3; k++) {
+        const v = new THREE.Vector3().fromBufferAttribute(pos, faceIndex * 3 + k);
+        const d = v.distanceTo(hitPoint);
+        if (d < bestDist) { bestDist = d; best = v; }
+      }
+      return best;
+    }
+
+    function addMarker(pt, color) {
+      const sphere = new THREE.Mesh(
+        new THREE.SphereGeometry(0.9, 16, 16),
+        new THREE.MeshBasicMaterial({ color, depthTest: false })
+      );
+      sphere.position.copy(pt);
+      sphere.renderOrder = 999;
+      measureGroup.add(sphere);
+    }
+
+    function handleMeasureTap(clientX, clientY) {
+      if (!measureMode || !loadedParts.length || showingPng) return;
+      const visibleMeshes = loadedParts.filter(p => p.mesh.visible).map(p => p.mesh);
+      if (!visibleMeshes.length) return;
+
+      const rect = renderer.domElement.getBoundingClientRect();
+      const ndc = new THREE.Vector2(
+        ((clientX - rect.left) / rect.width) * 2 - 1,
+        -((clientY - rect.top) / rect.height) * 2 + 1
+      );
+      raycaster.setFromCamera(ndc, camera);
+      const hits = raycaster.intersectObjects(visibleMeshes, false);
+      if (!hits.length) {
+        resetMeasure();
+        return;
+      }
+      const hit = hits[0];
+      const partObj = loadedParts.find(p => p.mesh === hit.object);
+      const snapped = snapToNearestVertex(hit.object.geometry, hit.faceIndex, hit.point);
+
+      if (!pointA || (pointA && pointB)) {
+        clearMeasureVisuals();
+        pointA = snapped;
+        pointB = null;
+        const faceInfo = analyzeCoplanarFace(partObj, hit.faceIndex);
+        addMarker(pointA, 0xfbbf24);
+        measureHud.innerHTML =
+          `<strong>${partObj.name} — Pan :</strong> ${faceInfo.w.toFixed(2)} x ${faceInfo.h.toFixed(2)} mm (${faceInfo.area.toFixed(1)} mm²)<br>` +
+          `Point A fixe — touchez un 2e point pour mesurer`;
+      } else {
+        pointB = snapped;
+        clearMeasureVisuals();
+        addMarker(pointA, 0xfbbf24);
+        addMarker(pointB, 0x38bdf8);
+        const lineGeo = new THREE.BufferGeometry().setFromPoints([pointA, pointB]);
+        const line = new THREE.Line(lineGeo, new THREE.LineBasicMaterial({ color: 0xfbbf24, depthTest: false }));
+        line.renderOrder = 999;
+        measureGroup.add(line);
+
+        const dist = pointA.distanceTo(pointB);
+        const dx = Math.abs(pointB.x - pointA.x);
+        const dy = Math.abs(pointB.y - pointA.y);
+        const dz = Math.abs(pointB.z - pointA.z);
+        measureHud.innerHTML =
+          `<strong>Distance : ${dist.toFixed(2)} mm</strong><br>` +
+          `ΔX: ${dx.toFixed(2)} · ΔY: ${dy.toFixed(2)} · ΔZ: ${dz.toFixed(2)} mm`;
+      }
+    }
+
+    function applyPartOrientation(rxDeg, ryDeg, rzDeg) {
+      if (!loadedParts.length) return;
+      const euler = new THREE.Euler(
+        THREE.MathUtils.degToRad(rxDeg),
+        THREE.MathUtils.degToRad(ryDeg),
+        THREE.MathUtils.degToRad(rzDeg),
+        'ZYX'
+      );
+      combinedBox = new THREE.Box3();
+      for (const p of loadedParts) {
+        p.mesh.quaternion.setFromEuler(euler);
+        p.mesh.position.set(0, 0, 0);
+        p.mesh.updateMatrixWorld(true);
+        const box = new THREE.Box3().setFromObject(p.mesh);
+        if (rxDeg !== 0 || ryDeg !== 0 || rzDeg !== 0) {
+          p.mesh.position.z = -box.min.z;
+          p.mesh.updateMatrixWorld(true);
+        }
+        p.edges.quaternion.copy(p.mesh.quaternion);
+        p.edges.position.copy(p.mesh.position);
+        combinedBox.union(new THREE.Box3().setFromObject(p.mesh));
+      }
+      fitCamera(combinedBox);
+    }
+
+    function handleLayOnFaceTap(clientX, clientY) {
+      if (!layOnFaceMode || !loadedParts.length) return;
+      const targetPart = loadedParts.find(p => p.name === currentSliceTarget) || loadedParts[0];
+      const rect = renderer.domElement.getBoundingClientRect();
+      const ndc = new THREE.Vector2(
+        ((clientX - rect.left) / rect.width) * 2 - 1,
+        -((clientY - rect.top) / rect.height) * 2 + 1
+      );
+      raycaster.setFromCamera(ndc, camera);
+      const hits = raycaster.intersectObject(targetPart.mesh, false);
+      if (!hits.length) return;
+
+      const hit = hits[0];
+      const worldNormal = hit.face.normal.clone().transformDirection(targetPart.mesh.matrixWorld).normalize();
+      const qDelta = new THREE.Quaternion().setFromUnitVectors(worldNormal, new THREE.Vector3(0, 0, -1));
+      const newQuat = qDelta.multiply(targetPart.mesh.quaternion);
+      const euler = new THREE.Euler().setFromQuaternion(newQuat, 'ZYX');
+
+      const rx = Math.round(THREE.MathUtils.radToDeg(euler.x) * 10) / 10;
+      const ry = Math.round(THREE.MathUtils.radToDeg(euler.y) * 10) / 10;
+      const rz = Math.round(THREE.MathUtils.radToDeg(euler.z) * 10) / 10;
+
+      document.getElementById('sl-rx').value = rx;
+      document.getElementById('sl-ry').value = ry;
+      document.getElementById('sl-rz').value = rz;
+      applyPartOrientation(rx, ry, rz);
+
+      measureHud.style.display = 'block';
+      measureHud.innerHTML =
+        `<strong>Face posee sur le plateau !</strong> (${rx}°, ${ry}°, ${rz}°)<br>` +
+        `Touchez une autre face ou cliquez sur <strong>Valider l'orientation</strong>`;
+    }
+
+    let downPos = null;
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      downPos = { x: e.clientX, y: e.clientY };
+    });
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      if (!downPos) return;
+      const moved = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+      downPos = null;
+      if (moved < 6) {
+        if (layOnFaceMode) handleLayOnFaceTap(e.clientX, e.clientY);
+        else handleMeasureTap(e.clientX, e.clientY);
+      }
+    });
+
+    function resizeRenderer() {
+      const w = container.clientWidth || 1;
+      const h = container.clientHeight || 1;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+      controls.handleResize();
+    }
+
+    function fitCamera(box) {
+      if (box.isEmpty()) return;
+      resizeRenderer();
+      const size = new THREE.Vector3();
+      const center = new THREE.Vector3();
+      box.getSize(size);
+      box.getCenter(center);
+
+      const radius = Math.max(size.length() * 0.5, 5);
+      const fovRad = THREE.MathUtils.degToRad(camera.fov);
+      const aspectFactor = Math.min(1, camera.aspect);
+      const dist = (radius / Math.sin(fovRad / 2)) / aspectFactor * 1.15;
+
+      const dir = new THREE.Vector3(1.1, -1.1, 0.85).normalize();
+      camera.up.set(0, 0, 1);
+      controls.target.copy(center);
+      camera.position.copy(center).addScaledVector(dir, dist);
+      controls.update();
+    }
+
+    function clearLoadedParts() {
+      for (const p of loadedParts) {
+        scene.remove(p.mesh);
+        p.mesh.geometry.dispose();
+        p.mesh.material.dispose();
+        scene.remove(p.edges);
+        p.edges.geometry.dispose();
+        p.edges.material.dispose();
+      }
+      loadedParts = [];
+      combinedBox = new THREE.Box3();
+      partsPanel.style.display = 'none';
+      partsPanel.innerHTML = '';
+    }
+
+    function renderPartsPanel() {
+      if (loadedParts.length <= 1) {
+        partsPanel.style.display = 'none';
+        return;
+      }
+      partsPanel.style.display = 'block';
+      partsPanel.innerHTML = '<div class="parts-panel-title">Pieces (afficher / masquer)</div>';
+      for (const p of loadedParts) {
+        const row = document.createElement('div');
+        row.className = 'part-row';
+
+        const label = document.createElement('label');
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = p.mesh.visible;
+        cb.onchange = () => {
+          p.mesh.visible = cb.checked;
+          p.edges.visible = cb.checked;
+        };
+        const dot = document.createElement('span');
+        dot.className = 'color-dot';
+        dot.style.background = '#' + p.colorHex.toString(16).padStart(6, '0');
+        label.appendChild(cb);
+        label.appendChild(dot);
+        label.appendChild(document.createTextNode(p.name));
+        row.appendChild(label);
+
+        const dl = document.createElement('div');
+        dl.className = 'mini-dl';
+        ['.stl', '.step'].forEach(ext => {
+          if (p.filesMap[ext]) {
+            const a = document.createElement('a');
+            a.href = p.filesMap[ext].url;
+            a.download = p.filesMap[ext].name;
+            a.textContent = ext.replace('.', '').toUpperCase();
+            dl.appendChild(a);
+          }
+        });
+        (p.slices || []).forEach(() => {});
+        if (p.filesMap['.stl']) {
+          const sb = document.createElement('button');
+          sb.textContent = 'Slicer';
+          sb.onclick = () => openSlicerPage(currentProjectName, p.name);
+          dl.appendChild(sb);
+        }
+        row.appendChild(dl);
+        partsPanel.appendChild(row);
+      }
+    }
+
+    function loadSTLList(entries) {
+      clearLoadedParts();
+      resetMeasure();
+      document.getElementById('sl-rx').value = '0';
+      document.getElementById('sl-ry').value = '0';
+      document.getElementById('sl-rz').value = '0';
+      let remaining = entries.length;
+
+      entries.forEach((entry, idx) => {
+        const colorHex = PALETTE[idx % PALETTE.length];
+        loader.load(entry.stlUrl + '?t=' + Date.now(), (geometry) => {
+          geometry.computeVertexNormals();
+          geometry.computeBoundingBox();
+          combinedBox.union(geometry.boundingBox);
+
+          const material = new THREE.MeshStandardMaterial({
+            color: colorHex,
+            metalness: 0.15,
+            roughness: 0.45,
+            wireframe: false,
+          });
+          const mesh = new THREE.Mesh(geometry, material);
+          const edgesGeo = new THREE.EdgesGeometry(geometry, 25);
+          const edgesMat = new THREE.LineBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.55 });
+          const edges = new THREE.LineSegments(edgesGeo, edgesMat);
+          if (showingGcode) {
+            mesh.visible = false;
+            edges.visible = false;
+          }
+          scene.add(mesh);
+          scene.add(edges);
+
+          loadedParts.push({
+            name: entry.name,
+            mesh,
+            edges,
+            triAdjacency: buildTriangleAdjacency(geometry),
+            filesMap: entry.filesMap,
+            slices: entry.slices || [],
+            colorHex,
+          });
+
+          remaining--;
+          if (remaining === 0 && !showingGcode) {
+            const size = new THREE.Vector3();
+            combinedBox.getSize(size);
+            dimsEl.textContent = `${size.x.toFixed(1)} x ${size.y.toFixed(1)} x ${size.z.toFixed(1)} mm`;
+            fitCamera(combinedBox);
+            renderPartsPanel();
+          }
+        });
+      });
+    }
+
+    function clearGcodePreview() {
+      if (gcodeLineObj) {
+        scene.remove(gcodeLineObj);
+        gcodeLineObj.geometry.dispose();
+        gcodeLineObj.material.dispose();
+        gcodeLineObj = null;
+      }
+      gcodeLayerEnds = [];
+      gcodeLayerZs = [];
+      showingGcode = false;
+    }
+
+    function syncUrlState() {
+      if (restoringHash || !currentProjectName) return;
+      const params = new URLSearchParams();
+      params.set('p', currentProjectName);
+      if (showingGcode && currentGcodeName) {
+        params.set('view', 'gcode');
+        if (currentSliceTarget) params.set('part', currentSliceTarget);
+        params.set('gcode', currentGcodeName);
+      } else if (showingSlicer && currentSliceTarget) {
+        params.set('view', 'slicer');
+        params.set('part', currentSliceTarget);
+      } else if (showingPng) {
+        params.set('view', 'png');
+      }
+      history.replaceState(null, '', '#' + params.toString());
+    }
+
+    function setViewMode(pngMode, slicerMode = false, gcodeMode = false) {
+      showingPng = pngMode;
+      showingSlicer = slicerMode;
+      showingGcode = gcodeMode;
+      if (pngMode || slicerMode) layOnFaceMode = false;
+      if (!gcodeMode && gcodeLineObj) {
+        clearGcodePreview();
+        loadedParts.forEach(p => { p.mesh.visible = true; p.edges.visible = true; });
+      }
+      container.style.display = (!pngMode && !slicerMode) ? 'block' : 'none';
+      pngContainer.style.display = pngMode ? 'flex' : 'none';
+      slicerContainer.style.display = slicerMode ? 'block' : 'none';
+      toggleViewBtn.textContent = pngMode ? 'Vue 3D' : 'PNG 4 vues';
+      layDoneBtn.style.display = layOnFaceMode ? 'inline-block' : 'none';
+      gcodeBackBtn.style.display = gcodeMode ? 'inline-block' : 'none';
+      slicerBtn.style.display = (!slicerMode && !layOnFaceMode && !gcodeMode && currentSliceTarget) ? 'inline-block' : 'none';
+      measureBtn.style.display = (!pngMode && !slicerMode && !layOnFaceMode && !gcodeMode) ? 'inline-block' : 'none';
+      wireframeBtn.style.display = (!pngMode && !slicerMode && !gcodeMode) ? 'inline-block' : 'none';
+      resetCamBtn.style.display = (!pngMode && !slicerMode) ? 'inline-block' : 'none';
+      gcodeHud.style.display = gcodeMode ? 'block' : 'none';
+      if (pngMode || slicerMode) {
+        measureHud.style.display = 'none';
+        partsPanel.style.display = 'none';
+      } else {
+        resizeRenderer();
+        if (layOnFaceMode) {
+          measureHud.style.display = 'block';
+          measureHud.innerHTML = '<strong>Mode Poser sur une face :</strong> touchez la face a poser sur le plateau';
+        } else if (measureMode && !gcodeMode) {
+          measureHud.style.display = 'block';
+        } else {
+          measureHud.style.display = 'none';
+        }
+        if (!layOnFaceMode && !gcodeMode && loadedParts.length > 1) partsPanel.style.display = 'block';
+      }
+      syncUrlState();
+    }
+
+    function selectAssembly(projectName, partsMap, slicesByPart, assemblyPngUrl, btnEl) {
+      document.querySelectorAll('.part-btn').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+      setDrawer(false);
+      emptyState.style.display = 'none';
+      currentProjectName = projectName;
+      currentSliceTarget = null;
+      titleEl.textContent = `${projectName} (assemblage)`;
+      dimsEl.textContent = '';
+      downloadsEl.innerHTML = '';
+
+      currentPngUrl = assemblyPngUrl;
+      toggleViewBtn.style.display = currentPngUrl ? 'inline-block' : 'none';
+      if (currentPngUrl) previewImg.src = currentPngUrl + '?t=' + Date.now();
+
+      const entries = Object.entries(partsMap)
+        .filter(([, f]) => f['.stl'])
+        .map(([name, filesMap]) => ({ name, stlUrl: filesMap['.stl'].url, filesMap, slices: slicesByPart[name] || [] }));
+
+      setViewMode(false, false);
+      loadSTLList(entries);
+    }
+
+    function selectSinglePart(projectName, baseName, filesMap, slicesList, btnEl) {
+      document.querySelectorAll('.part-btn').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+      setDrawer(false);
+      emptyState.style.display = 'none';
+      currentProjectName = projectName;
+      currentSliceTarget = filesMap['.stl'] ? baseName : null;
+      titleEl.textContent = baseName;
+      dimsEl.textContent = '';
+
+      downloadsEl.innerHTML = '';
+      ['.stl', '.step', '.3mf'].forEach(ext => {
+        if (filesMap[ext]) {
+          const a = document.createElement('a');
+          a.href = filesMap[ext].url;
+          a.download = filesMap[ext].name;
+          a.className = 'btn';
+          a.textContent = ext.toUpperCase().replace('.', '');
+          downloadsEl.appendChild(a);
+        }
+      });
+
+      currentPngUrl = filesMap['_preview.png'] ? filesMap['_preview.png'].url : null;
+      toggleViewBtn.style.display = currentPngUrl ? 'inline-block' : 'none';
+      if (currentPngUrl) previewImg.src = currentPngUrl + '?t=' + Date.now();
+
+      if (filesMap['.stl']) {
+        setViewMode(false, false);
+        loadSTLList([{ name: baseName, stlUrl: filesMap['.stl'].url, filesMap, slices: slicesList || [] }]);
+      } else if (currentPngUrl) {
+        setViewMode(true, false);
+      }
+    }
+
+    function openSlicerPage(projectName, partName) {
+      currentProjectName = projectName;
+      currentSliceTarget = partName;
+      document.getElementById('slicer-title').textContent = `Slicer — ${partName}`;
+      const statusEl = document.getElementById('slice-status');
+      statusEl.style.display = 'none';
+      statusEl.className = 'slice-status';
+      setViewMode(false, true);
+      renderSliceHistory(projectName, partName);
+      refreshPrinterStatus();
+    }
+
+    function escHtml(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    let printersList = [
+      { id: 'k1c', name: 'Creality K1C', short_name: 'K1C', has_moonraker: true, has_power: true },
+      { id: 'ender3_v3', name: 'Creality Ender-3 V3', short_name: 'Ender-3 V3', has_moonraker: true, has_power: true },
+    ];
+    let printersById = Object.fromEntries(printersList.map(p => [p.id, p]));
+
+    async function loadPrinters() {
+      try {
+        const res = await fetch('/api/printers');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (Array.isArray(data.printers) && data.printers.length) {
+          printersList = data.printers;
+          printersById = Object.fromEntries(printersList.map(p => [p.id, p]));
+          const sel = document.getElementById('sl-printer');
+          const prev = sel.value;
+          sel.innerHTML = '';
+          for (const p of printersList) {
+            const opt = document.createElement('option');
+            opt.value = p.id;
+            opt.textContent = p.name;
+            sel.appendChild(opt);
+          }
+          if (printersById[prev]) sel.value = prev;
+          const modalBtn = document.getElementById('printers-modal-btn');
+          if (modalBtn) {
+            const anyRemote = printersList.some(p => p.has_moonraker || p.has_power);
+            modalBtn.style.display = anyRemote ? '' : 'none';
+          }
+        }
+      } catch {
+        // Fallback silencieux sur la liste par defaut
+      }
+    }
+
+    function printerLabelOf(id) {
+      const p = printersById[id];
+      return p ? (p.short_name || p.name || id) : id;
+    }
+
+    function printerFullNameOf(id) {
+      const p = printersById[id];
+      return p ? (p.name || p.short_name || id) : id;
+    }
+
+    async function setPrinterPower(printer, state) {
+      const label = printerLabelOf(printer);
+      if (state === 'off') {
+        if (!confirm(`Eteindre la prise de ${label} ?`)) return false;
+      }
+      const res = await fetch(`/api/printer/${printer}/power`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ state }),
+      });
+      const d = await res.json();
+      if (!res.ok) throw new Error(d.detail || 'Erreur Jeedom');
+      return true;
+    }
+
+    async function refreshPrinterStatus() {
+      const printer = document.getElementById('sl-printer').value;
+      const bar = document.getElementById('printer-status-bar');
+      const label = printerLabelOf(printer);
+      const meta = printersById[printer] || {};
+      if (meta.has_moonraker === false && meta.has_power === false) {
+        bar.innerHTML = `<span style="color:var(--muted);">● ${escHtml(label)} (telechargement G-code)</span>`;
+        return;
+      }
+      bar.textContent = `${label} : verification...`;
+      try {
+        const res = await fetch(`/api/printer/${printer}/status`);
+        const d = await res.json();
+        if (!d.online) {
+          if (d.plug_on === false) {
+            bar.innerHTML = `<span style="color:#f87171;">● ${label} eteinte</span> <button class="btn-sm" id="quick-power-on" style="margin-left:4px;border-color:#34d399;color:#34d399;">Allumer</button>`;
+            document.getElementById('quick-power-on').onclick = async () => {
+              try {
+                bar.textContent = `Allumage de ${label}...`;
+                await setPrinterPower(printer, 'on');
+                setTimeout(refreshPrinterStatus, 4000);
+              } catch (e) { alert(e.message); refreshPrinterStatus(); }
+            };
+          } else {
+            bar.innerHTML = `<span style="color:#fbbf24;">● ${label} ${d.plug_on === true ? 'demarrage...' : 'hors ligne'}</span>`;
+          }
+          return;
+        }
+        const st = d.print_state === 'printing' ? `Impression ${d.progress}%` : (d.klipper_state === 'ready' ? 'Prete' : escHtml(d.print_state));
+        bar.innerHTML = `<span style="color:#34d399;">● ${label} (${st})</span> · Buse ${d.extruder_temp}°C · Plateau ${d.bed_temp}°C`;
+      } catch {
+        bar.innerHTML = `<span style="color:#f87171;">● ${label} injoignable</span>`;
+      }
+    }
+    document.getElementById('sl-printer').addEventListener('change', refreshPrinterStatus);
+
+    let printerUploadBusy = false;
+    async function uploadToPrinter(project, gcode, printer, startPrint) {
+      if (printerUploadBusy) return;
+      printerUploadBusy = true;
+      const label = printerLabelOf(printer);
+      const statusEl = document.getElementById('slice-status');
+      statusEl.className = 'slice-status';
+      statusEl.style.display = 'block';
+      statusEl.textContent = `Verification de ${label}...`;
+      statusEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+      try {
+        try {
+          const stRes = await fetch(`/api/printer/${printer}/status`);
+          const st = await stRes.json();
+          if (!st.online) {
+            if (st.plug_on === false) {
+              if (!confirm(`${label} est actuellement eteinte.\n\nVoulez-vous l'allumer maintenant ?`)) {
+                statusEl.textContent = `Envoi annule (${label} eteinte).`;
+                return;
+              }
+              statusEl.textContent = `Allumage de ${label}... attente de Moonraker (30-60 s)...`;
+              await setPrinterPower(printer, 'on');
+              refreshPrinterStatus();
+              let ready = false;
+              for (let i = 0; i < 30; i++) {
+                await new Promise(r => setTimeout(r, 3000));
+                const poll = await fetch(`/api/printer/${printer}/status`).then(r => r.json()).catch(() => ({}));
+                if (poll.online && poll.klipper_state === 'ready') {
+                  ready = true;
+                  break;
+                }
+                if (poll.online && (poll.klipper_state === 'error' || poll.klipper_state === 'shutdown')) {
+                  throw new Error(`${label} demarree mais Klipper est en etat '${poll.klipper_state}'.`);
+                }
+                statusEl.textContent = `Demarrage de ${label}... (${(i + 1) * 3} s)`;
+              }
+              if (!ready) {
+                throw new Error(`${label} allumee mais Moonraker ne repond pas encore. Reessayez dans quelques secondes.`);
+              }
+            } else {
+              throw new Error(`${label} est allumee mais Moonraker ne repond pas encore.`);
+            }
+          }
+        } catch (err) {
+          statusEl.className = 'slice-status error';
+          statusEl.textContent = err.message;
+          return;
+        }
+
+        if (startPrint) {
+          const ok = confirm(`Lancer l'impression de "${gcode}" sur ${label} ?\n\nVerifiez que le plateau est vide et que le filament est charge.`);
+          if (!ok) {
+            statusEl.style.display = 'none';
+            return;
+          }
+        }
+        statusEl.textContent = `${startPrint ? 'Envoi et demarrage' : 'Upload'} vers ${label}...`;
+        try {
+          const res = await fetch(`/api/printer/${printer}/upload`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ project, gcode, print: startPrint }),
+          });
+          const d = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(d.detail || `Erreur HTTP ${res.status}`);
+          const safeGcode = escHtml(gcode);
+          statusEl.innerHTML = startPrint
+            ? `<strong>Impression lancee sur ${label} !</strong> (${safeGcode})`
+            : `<strong>Fichier envoye sur ${label} !</strong> (${safeGcode} pret dans Fluidd/Mainsail)`;
+          refreshPrinterStatus();
+        } catch (err) {
+          statusEl.className = 'slice-status error';
+          statusEl.textContent = `Erreur Moonraker (${label}) : ${err.message}`;
+        }
+      } finally {
+        printerUploadBusy = false;
+      }
+    }
+
+    async function renderPrintersModal() {
+      const body = document.getElementById('printers-modal-body');
+      body.innerHTML = '<div style="color:var(--muted);font-size:13px;">Chargement des imprimantes...</div>';
+      const ids = printersList.map(p => p.id);
+      const results = await Promise.all(ids.map(async (id) => {
+        try {
+          const d = await fetch(`/api/printer/${id}/status`).then(r => r.json());
+          return { id, d };
+        } catch {
+          return { id, d: { online: false, plug_on: null } };
+        }
+      }));
+      body.innerHTML = '';
+      for (const { id, d } of results) {
+        const meta = printersById[id] || {};
+        const fullName = printerFullNameOf(id);
+        const card = document.createElement('div');
+        card.style.cssText = 'border:1px solid var(--border);border-radius:10px;padding:12px;background:rgba(15,23,42,0.55);margin-bottom:10px;';
+        const plugBadge = !meta.has_power
+          ? ''
+          : (d.plug_on === true
+            ? '<span style="color:#34d399;white-space:nowrap;">Prise ON</span>'
+            : (d.plug_on === false ? '<span style="color:#f87171;white-space:nowrap;">Prise OFF</span>' : '<span style="color:var(--muted);white-space:nowrap;">Prise ?</span>'));
+        let infoHtml = '';
+        if (d.online) {
+          const st = d.print_state === 'printing'
+            ? `Impression en cours (${d.progress}%)${d.filename ? ' · ' + escHtml(d.filename) : ''}`
+            : (d.klipper_state === 'ready' ? 'Prete' : escHtml(d.print_state || 'En ligne'));
+          infoHtml = `<div style="font-size:12px;color:#cbd5e1;margin-top:6px;">Etat : <strong>${st}</strong><br>Buse : <strong>${d.extruder_temp}°C</strong>${d.extruder_target ? ` / ${d.extruder_target}°C` : ''} · Plateau : <strong>${d.bed_temp}°C</strong>${d.bed_target ? ` / ${d.bed_target}°C` : ''}</div>`;
+        } else if (!meta.has_moonraker) {
+          infoHtml = `<div style="font-size:12px;color:var(--muted);margin-top:6px;">Moonraker non configure (telechargement G-code uniquement).</div>`;
+        } else {
+          infoHtml = `<div style="font-size:12px;color:var(--muted);margin-top:6px;">${d.plug_on === true ? 'Demarrage Klipper/Moonraker en cours...' : 'Imprimante hors ligne.'}</div>`;
+        }
+        const printing = d.online && (d.print_state === 'printing' || d.print_state === 'paused');
+        const hot = d.online && d.extruder_temp > 50;
+        const canOff = d.online && !printing && !hot;
+        const offReason = !d.online
+          ? 'Moonraker injoignable (securite)'
+          : (printing ? 'Impression en cours' : (hot ? `Buse chaude (${d.extruder_temp}°C > 50°C)` : ''));
+
+        card.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div><strong>${escHtml(fullName)}</strong> <span style="font-size:12px;margin-left:6px;">${plugBadge}</span></div>
+            <div style="display:flex;gap:6px;" class="p-actions"></div>
+          </div>
+          ${infoHtml}
+          ${meta.has_power && !canOff && d.plug_on !== false ? `<div style="font-size:11px;color:#fbbf24;margin-top:6px;">Extinction bloquee : ${escHtml(offReason)}</div>` : ''}
+        `;
+        const actions = card.querySelector('.p-actions');
+        if (meta.has_power && d.plug_on !== true) {
+          const onBtn = document.createElement('button');
+          onBtn.className = 'btn-sm';
+          onBtn.style.cssText = 'border-color:#34d399;color:#34d399;';
+          onBtn.textContent = 'Allumer';
+          onBtn.onclick = async () => {
+            onBtn.disabled = true;
+            try { await setPrinterPower(id, 'on'); await renderPrintersModal(); refreshPrinterStatus(); }
+            catch (e) { alert(e.message); onBtn.disabled = false; }
+          };
+          actions.appendChild(onBtn);
+        }
+        if (meta.has_power && d.plug_on !== false) {
+          const offBtn = document.createElement('button');
+          offBtn.className = 'btn-sm';
+          offBtn.style.cssText = 'border-color:#f87171;color:#f87171;';
+          offBtn.textContent = 'Eteindre';
+          offBtn.disabled = !canOff;
+          if (!canOff) offBtn.title = offReason;
+          offBtn.onclick = async () => {
+            offBtn.disabled = true;
+            try { const ok = await setPrinterPower(id, 'off'); if (ok) { await renderPrintersModal(); refreshPrinterStatus(); } else offBtn.disabled = false; }
+            catch (e) { alert(e.message); offBtn.disabled = false; }
+          };
+          actions.appendChild(offBtn);
+        }
+        body.appendChild(card);
+      }
+    }
+
+    document.getElementById('printers-modal-btn').onclick = () => {
+      document.getElementById('printers-modal').style.display = 'flex';
+      renderPrintersModal();
+    };
+    document.getElementById('printer-status-bar').style.cursor = 'pointer';
+    document.getElementById('printer-status-bar').onclick = (e) => {
+      if (e.target && e.target.id === 'quick-power-on') return;
+      document.getElementById('printers-modal').style.display = 'flex';
+      renderPrintersModal();
+    };
+    document.getElementById('printers-modal-close').onclick = () => {
+      document.getElementById('printers-modal').style.display = 'none';
+    };
+    document.getElementById('printers-modal').onclick = (e) => {
+      if (e.target && e.target.id === 'printers-modal') {
+        document.getElementById('printers-modal').style.display = 'none';
+      }
+    };
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.getElementById('printers-modal').style.display = 'none';
+      }
+    });
+    document.getElementById('printers-modal-refresh').onclick = renderPrintersModal;
+
+    function renderSliceHistory(projectName, partName) {
+      const historyEl = document.getElementById('slice-history');
+      const all = (slicesCacheByProject[projectName] || []).filter(s => s.part === partName);
+      if (!all.length) {
+        historyEl.innerHTML = '<span style="color:var(--muted);">Aucun G-code genere pour cette piece.</span>';
+        return;
+      }
+      historyEl.innerHTML = '';
+      for (const s of all) {
+        const row = document.createElement('div');
+        row.className = 'history-item';
+        const dt = s.created_at ? new Date(s.created_at).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : '';
+        const rot = Array.isArray(s.rotate) ? `rot(${s.rotate.join(',')})` : '';
+        const targetPrinter = s.printer || (printersList[0] && printersList[0].id) || 'k1c';
+        const printerLabel = printerLabelOf(targetPrinter);
+        const stats = [s.duration_str, s.filament_g ? `${s.filament_g}g` : null, s.layer_count ? `${s.layer_count} couches` : null].filter(Boolean).join(' · ');
+        const adhLabel = s.adhesion === 'brim' ? `bordure ${s.brim_width ?? 5}mm` : (s.adhesion === 'none' ? 'sans jupe' : `jupe ${s.skirt_loops ?? 3}x`);
+        const matLabel = s.material ? `${s.material} (${s.nozzle_temp || 215}°/${s.bed_temp || 60}°)` : 'PLA';
+        const patLabel = `${s.infill_pattern || 'grid'} / ${s.surface_pattern || 'monotonic'}`;
+        const supText = (s.supports === 'tree' || s.supports === true) ? `sup. arbre ${s.support_angle || 40}°` : (s.supports === 'normal' ? `sup. grille ${s.support_angle || 40}°` : 'sans support');
+        const spdText = s.speed ? `${s.speed}mm/s` : '';
+        const eleText = s.elephant_foot ? `elep ${s.elephant_foot}mm` : '';
+        const ironText = (s.ironing && s.ironing !== 'no ironing') ? `lissage ${s.ironing}` : '';
+        const params = [
+          printerLabel, matLabel, `${s.quality || '0.20'}mm`, `${s.infill ?? 20}% ${patLabel}`,
+          `${s.walls ?? 3} parois`, s.shell_layers ? `${s.shell_layers}c top/bot` : '',
+          spdText, eleText, ironText, adhLabel, supText, rot
+        ].filter(Boolean).join(' · ');
+
+        const metaDiv = document.createElement('div');
+        metaDiv.className = 'history-meta';
+        metaDiv.innerHTML = `<strong>${escHtml(stats || s.gcode)}</strong> <span style="color:var(--muted)">(${escHtml(dt)})</span><br>${escHtml(params)}`;
+
+        const btns = document.createElement('div');
+        btns.style.display = 'flex';
+        btns.style.gap = '6px';
+        btns.style.flexWrap = 'wrap';
+        const pv = document.createElement('button');
+        pv.className = 'btn';
+        pv.textContent = 'Apercu';
+        pv.onclick = () => previewGcode(s.url, s.gcode);
+        const reuse = document.createElement('button');
+        reuse.className = 'btn';
+        reuse.textContent = 'Reutiliser';
+        reuse.onclick = () => applySliceParams(s);
+        const targetMeta = printersById[targetPrinter] || {};
+        const up = document.createElement('button');
+        up.className = 'btn';
+        up.textContent = 'Envoyer';
+        up.onclick = () => uploadToPrinter(projectName, s.gcode, targetPrinter, false);
+        const upPrint = document.createElement('button');
+        upPrint.className = 'btn primary';
+        upPrint.textContent = 'Envoyer & Imprimer';
+        upPrint.onclick = () => uploadToPrinter(projectName, s.gcode, targetPrinter, true);
+        const dl = document.createElement('a');
+        dl.href = s.url;
+        dl.download = s.gcode;
+        dl.className = 'btn';
+        dl.textContent = 'Telecharger';
+        const del = document.createElement('button');
+        del.className = 'btn';
+        del.textContent = 'Suppr';
+        del.onclick = async () => {
+          if (!confirm(`Supprimer le G-code "${s.gcode}" ?`)) return;
+          const delRes = await fetch(`/api/slices/${encodeURIComponent(projectName)}/${encodeURIComponent(s.gcode)}`, { method: 'DELETE' });
+          if (!delRes.ok) {
+            const err = await delRes.json().catch(() => ({}));
+            alert(err.detail || `Erreur suppression (${delRes.status})`);
+            return;
+          }
+          await refreshSlicesCache();
+          renderSliceHistory(projectName, partName);
+        };
+        btns.appendChild(pv);
+        btns.appendChild(reuse);
+        if (targetMeta.has_moonraker !== false) {
+          btns.appendChild(up);
+          btns.appendChild(upPrint);
+        }
+        btns.appendChild(dl);
+        btns.appendChild(del);
+        row.appendChild(metaDiv);
+        row.appendChild(btns);
+        historyEl.appendChild(row);
+      }
+    }
+
+    function applySliceParams(s) {
+      document.getElementById('sl-printer').value = s.printer || 'k1c';
+      document.getElementById('sl-material').value = s.material || 'PLA';
+      document.getElementById('sl-nozzle-temp').value = s.nozzle_temp || 215;
+      document.getElementById('sl-bed-temp').value = s.bed_temp ?? 60;
+      document.getElementById('sl-quality').value = s.quality || '0.20';
+      document.getElementById('sl-infill').value = String(s.infill ?? 20);
+      document.getElementById('sl-infill-pattern').value = s.infill_pattern || 'grid';
+      document.getElementById('sl-surface-pattern').value = s.surface_pattern || 'concentric';
+      document.getElementById('sl-walls').value = String(s.walls ?? 3);
+      document.getElementById('sl-shell-layers').value = String(s.shell_layers ?? 4);
+      document.getElementById('sl-speed').value = String(s.speed ?? 200);
+      document.getElementById('sl-elephant').value = String(s.elephant_foot ?? 0);
+      document.getElementById('sl-ironing').value = s.ironing || 'no ironing';
+      const supVal = s.supports === true ? 'tree' : (s.supports === false ? 'none' : (s.supports || 'none'));
+      document.getElementById('sl-supports').value = supVal;
+      document.getElementById('sl-sup-angle-field').style.display = supVal !== 'none' ? 'block' : 'none';
+      if (s.support_angle) document.getElementById('sl-support-angle').value = s.support_angle;
+      const adh = s.adhesion || 'skirt';
+      document.getElementById('sl-adhesion').value = adh;
+      document.getElementById('sl-skirt-field').style.display = adh === 'skirt' ? 'block' : 'none';
+      document.getElementById('sl-brim-field').style.display = adh === 'brim' ? 'block' : 'none';
+      if (s.skirt_loops) document.getElementById('sl-skirt-loops').value = s.skirt_loops;
+      if (s.brim_width) document.getElementById('sl-brim-width').value = s.brim_width;
+      const [rx, ry, rz] = Array.isArray(s.rotate) ? s.rotate : [0, 0, 0];
+      document.getElementById('sl-rx').value = rx;
+      document.getElementById('sl-ry').value = ry;
+      document.getElementById('sl-rz').value = rz;
+      applyPartOrientation(rx, ry, rz);
+    }
+
+    async function refreshSlicesCache() {
+      const res = await fetch('/api/projects');
+      const data = await res.json();
+      slicesCacheByProject = {};
+      for (const proj of data.projects) {
+        slicesCacheByProject[proj.name] = proj.slices || [];
+      }
+    }
+
+    document.querySelectorAll('[data-rot]').forEach(btn => {
+      btn.onclick = () => {
+        const [rx, ry, rz] = btn.dataset.rot.split(',').map(Number);
+        document.getElementById('sl-rx').value = rx;
+        document.getElementById('sl-ry').value = ry;
+        document.getElementById('sl-rz').value = rz;
+        applyPartOrientation(rx, ry, rz);
+      };
+    });
+
+    document.getElementById('lay-on-face-btn').onclick = () => {
+      if (!currentProjectName || !currentSliceTarget) return;
+      const targetPart = loadedParts.find(p => p.name === currentSliceTarget);
+      if (!targetPart || loadedParts.length > 1) {
+        const partObj = loadedParts.find(p => p.name === currentSliceTarget);
+        if (partObj) {
+          loadedParts.forEach(p => {
+            const show = p.name === currentSliceTarget;
+            p.mesh.visible = show;
+            p.edges.visible = show;
+          });
+        }
+      }
+      layOnFaceMode = true;
+      measureMode = false;
+      measureBtn.classList.remove('active');
+      setViewMode(false, false);
+    };
+
+    layDoneBtn.onclick = () => {
+      layOnFaceMode = false;
+      openSlicerPage(currentProjectName, currentSliceTarget);
+    };
+
+    async function previewGcode(url, gcodeName) {
+      clearGcodePreview();
+      currentGcodeName = gcodeName;
+      loadedParts.forEach(p => { p.mesh.visible = false; p.edges.visible = false; });
+      setViewMode(false, false, true);
+      document.getElementById('gcode-layer-label').textContent = 'Chargement G-code...';
+      document.getElementById('gcode-z-label').textContent = '';
+
+      const gcodeRes = await fetch(url);
+      if (!gcodeRes.ok) {
+        document.getElementById('gcode-layer-label').textContent = `Erreur chargement G-code (${gcodeRes.status})`;
+        return;
+      }
+      const text = await gcodeRes.text();
+      const lines = text.split('\n');
+      gcodeSegments = [];
+      gcodeHiddenCats.clear();
+      document.querySelectorAll('#gcode-legend button').forEach(b => b.classList.remove('hidden-cat'));
+      gcodeLayerEnds = [];
+      gcodeLayerZs = [];
+      gcodeBBox = new THREE.Box3();
+
+      let x = 0, y = 0, z = 0, e = 0;
+      let absE = false;
+      let curStyle = { cat: 'inner', rgb: [0.98, 0.80, 0.08] };
+      let hasLayer = false;
+
+      const styleForType = (t) => {
+        const s = t.toLowerCase();
+        if (s.includes('overhang')) return { cat: 'outer', rgb: [0.15, 0.39, 0.92] };
+        if (s.includes('outer wall')) return { cat: 'outer', rgb: [0.98, 0.45, 0.09] };
+        if (s.includes('inner wall')) return { cat: 'inner', rgb: [0.98, 0.80, 0.08] };
+        if (s.includes('sparse infill') || s.includes('internal solid')) return { cat: 'infill', rgb: [0.85, 0.18, 0.18] };
+        if (s.includes('top') || s.includes('bottom') || s.includes('bridge')) return { cat: 'surface', rgb: [0.22, 0.74, 0.97] };
+        if (s.includes('support')) return { cat: 'support', rgb: [0.20, 0.83, 0.60] };
+        return { cat: 'other', rgb: [0.75, 0.78, 0.85] };
+      };
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line) continue;
+        if (line.startsWith(';')) {
+          if (line.startsWith(';LAYER_CHANGE')) {
+            if (hasLayer) gcodeLayerEnds.push(gcodeSegments.length);
+            hasLayer = true;
+            gcodeLayerZs.push(z);
+          } else if (line.startsWith(';Z:')) {
+            const zv = parseFloat(line.slice(3));
+            if (!isNaN(zv)) {
+              z = zv;
+              if (gcodeLayerZs.length) gcodeLayerZs[gcodeLayerZs.length - 1] = z;
+            }
+          } else if (line.startsWith(';TYPE:')) {
+            curStyle = styleForType(line.slice(6));
+          }
+          continue;
+        }
+        const code = line.split(';')[0].trim();
+        if (code === 'M82') { absE = true; continue; }
+        if (code === 'M83') { absE = false; continue; }
+        if (code.startsWith('G92')) {
+          if (code.includes('E0')) e = 0;
+          continue;
+        }
+        if (!code.startsWith('G0 ') && !code.startsWith('G1 ')) continue;
+
+        let nx = x, ny = y, nz = z, ne = e;
+        let hasE = false;
+        const parts = code.split(/\s+/);
+        for (let k = 1; k < parts.length; k++) {
+          const p = parts[k];
+          const ch = p[0];
+          const val = parseFloat(p.slice(1));
+          if (isNaN(val)) continue;
+          if (ch === 'X') nx = val;
+          else if (ch === 'Y') ny = val;
+          else if (ch === 'Z') nz = val;
+          else if (ch === 'E') { ne = val; hasE = true; }
+        }
+        const extruding = hasE && (absE ? ne > e : ne > 0);
+        if (extruding && (nx !== x || ny !== y || nz !== z)) {
+          if (!hasLayer) { hasLayer = true; gcodeLayerZs.push(nz); }
+          const x1 = x - 110, y1 = y - 110, x2 = nx - 110, y2 = ny - 110;
+          gcodeSegments.push({ x1, y1, z1: nz, x2, y2, z2: nz, cat: curStyle.cat, r: curStyle.rgb[0], g: curStyle.rgb[1], b: curStyle.rgb[2] });
+          gcodeBBox.expandByPoint(new THREE.Vector3(x1, y1, nz));
+          gcodeBBox.expandByPoint(new THREE.Vector3(x2, y2, nz));
+        }
+        x = nx; y = ny; z = nz;
+        if (hasE) e = ne;
+      }
+      if (hasLayer) gcodeLayerEnds.push(gcodeSegments.length);
+
+      if (gcodeSegments.length > 150000) {
+        const n = Math.max(gcodeSegments.length, 1);
+        const pos = new Float32Array(n * 6);
+        const col = new Float32Array(n * 6);
+        const lineGeo = new THREE.BufferGeometry();
+        lineGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        lineGeo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+        const lineMat = new THREE.LineBasicMaterial({ vertexColors: true });
+        gcodeLineObj = new THREE.LineSegments(lineGeo, lineMat);
+      } else {
+        const segGeo = new THREE.BoxGeometry(1, 0.42, 0.20);
+        const segMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45, metalness: 0.05 });
+        gcodeLineObj = new THREE.InstancedMesh(segGeo, segMat, Math.max(gcodeSegments.length, 1));
+      }
+      applyGcodeFilters();
+      scene.add(gcodeLineObj);
+
+      const totalLayers = Math.max(gcodeLayerEnds.length, 1);
+      gcodeSlider.min = 1;
+      gcodeSlider.max = totalLayers;
+      gcodeSlider.value = totalLayers;
+      updateGcodeLayer(totalLayers);
+      fitCamera(gcodeBBox);
+    }
+
+    function applyGcodeFilters() {
+      if (!gcodeLineObj || !gcodeSegments.length) return;
+      if (gcodeLineObj.isLineSegments) {
+        const pos = gcodeLineObj.geometry.attributes.position.array;
+        const col = gcodeLineObj.geometry.attributes.color.array;
+        for (let i = 0; i < gcodeSegments.length; i++) {
+          const s = gcodeSegments[i];
+          const off = i * 6;
+          if (gcodeHiddenCats.has(s.cat)) {
+            pos[off] = pos[off + 1] = pos[off + 2] = pos[off + 3] = pos[off + 4] = pos[off + 5] = 0;
+          } else {
+            pos[off] = s.x1; pos[off + 1] = s.y1; pos[off + 2] = s.z1;
+            pos[off + 3] = s.x2; pos[off + 4] = s.y2; pos[off + 5] = s.z2;
+          }
+          col[off] = col[off + 3] = s.r;
+          col[off + 1] = col[off + 4] = s.g;
+          col[off + 2] = col[off + 5] = s.b;
+        }
+        gcodeLineObj.geometry.attributes.position.needsUpdate = true;
+        gcodeLineObj.geometry.attributes.color.needsUpdate = true;
+        return;
+      }
+      const unitX = new THREE.Vector3(1, 0, 0);
+      const p1 = new THREE.Vector3();
+      const p2 = new THREE.Vector3();
+      const mid = new THREE.Vector3();
+      const dir = new THREE.Vector3();
+      const quat = new THREE.Quaternion();
+      const scl = new THREE.Vector3();
+      const mat4 = new THREE.Matrix4();
+      const col = new THREE.Color();
+
+      for (let i = 0; i < gcodeSegments.length; i++) {
+        const s = gcodeSegments[i];
+        if (gcodeHiddenCats.has(s.cat)) {
+          scl.set(0, 0, 0);
+          mat4.compose(mid.set(0, 0, 0), quat.identity(), scl);
+        } else {
+          p1.set(s.x1, s.y1, s.z1 - 0.10);
+          p2.set(s.x2, s.y2, s.z2 - 0.10);
+          mid.addVectors(p1, p2).multiplyScalar(0.5);
+          dir.subVectors(p2, p1);
+          const len = dir.length();
+          if (len > 1e-5) quat.setFromUnitVectors(unitX, dir.divideScalar(len));
+          else quat.identity();
+          scl.set(len + 0.20, 1, 1);
+          mat4.compose(mid, quat, scl);
+        }
+        gcodeLineObj.setMatrixAt(i, mat4);
+        gcodeLineObj.setColorAt(i, col.setRGB(s.r, s.g, s.b));
+      }
+      gcodeLineObj.instanceMatrix.needsUpdate = true;
+      if (gcodeLineObj.instanceColor) gcodeLineObj.instanceColor.needsUpdate = true;
+    }
+
+    document.querySelectorAll('#gcode-legend button').forEach(btn => {
+      btn.onclick = () => {
+        const cat = btn.dataset.cat;
+        if (gcodeHiddenCats.has(cat)) gcodeHiddenCats.delete(cat);
+        else gcodeHiddenCats.add(cat);
+        btn.classList.toggle('hidden-cat', gcodeHiddenCats.has(cat));
+        applyGcodeFilters();
+      };
+    });
+
+    function updateGcodeLayer(layerNum) {
+      if (!gcodeLineObj || !gcodeLayerEnds.length) return;
+      const idx = Math.min(Math.max(layerNum - 1, 0), gcodeLayerEnds.length - 1);
+      if (gcodeLineObj.isLineSegments) {
+        gcodeLineObj.geometry.setDrawRange(0, gcodeLayerEnds[idx] * 2);
+      } else {
+        gcodeLineObj.count = gcodeLayerEnds[idx];
+      }
+      document.getElementById('gcode-layer-label').textContent = `Couche ${idx + 1} / ${gcodeLayerEnds.length}`;
+      const zv = gcodeLayerZs[idx] ?? 0;
+      document.getElementById('gcode-z-label').textContent = `Z = ${zv.toFixed(2)} mm`;
+    }
+
+    gcodeSlider.oninput = () => updateGcodeLayer(Number(gcodeSlider.value));
+    gcodeBackBtn.onclick = () => openSlicerPage(currentProjectName, currentSliceTarget);
+
+    document.getElementById('slicer-back-btn').onclick = () => {
+      loadedParts.forEach(p => { p.mesh.visible = true; p.edges.visible = true; });
+      setViewMode(false, false);
+    };
+    slicerBtn.onclick = () => {
+      if (currentProjectName && currentSliceTarget) openSlicerPage(currentProjectName, currentSliceTarget);
+    };
+
+    const MATERIAL_TEMPS = {
+      PLA: [215, 60],
+      PETG: [245, 80],
+      ABS: [260, 100],
+      TPU: [225, 50],
+    };
+    document.getElementById('sl-material').onchange = (e) => {
+      const [nz, bd] = MATERIAL_TEMPS[e.target.value] || [215, 60];
+      document.getElementById('sl-nozzle-temp').value = nz;
+      document.getElementById('sl-bed-temp').value = bd;
+    };
+
+    const supportsSelect = document.getElementById('sl-supports');
+    supportsSelect.onchange = () => {
+      document.getElementById('sl-sup-angle-field').style.display = supportsSelect.value !== 'none' ? 'block' : 'none';
+    };
+
+    const adhesionSelect = document.getElementById('sl-adhesion');
+    adhesionSelect.onchange = () => {
+      const v = adhesionSelect.value;
+      document.getElementById('sl-skirt-field').style.display = v === 'skirt' ? 'block' : 'none';
+      document.getElementById('sl-brim-field').style.display = v === 'brim' ? 'block' : 'none';
+    };
+
+    document.getElementById('run-slice-btn').onclick = async () => {
+      if (!currentProjectName || !currentSliceTarget) return;
+      const runBtn = document.getElementById('run-slice-btn');
+      const statusEl = document.getElementById('slice-status');
+      runBtn.disabled = true;
+      runBtn.textContent = 'Slicing en cours...';
+      statusEl.className = 'slice-status';
+      statusEl.style.display = 'block';
+      statusEl.textContent = 'OrcaSlicer genere le G-code, merci de patienter...';
+
+      try {
+        const res = await fetch('/api/slice', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            project: currentProjectName,
+            part: currentSliceTarget,
+            printer: document.getElementById('sl-printer').value,
+            quality: document.getElementById('sl-quality').value,
+            infill: Number(document.getElementById('sl-infill').value),
+            infill_pattern: document.getElementById('sl-infill-pattern').value,
+            surface_pattern: document.getElementById('sl-surface-pattern').value,
+            walls: Number(document.getElementById('sl-walls').value),
+            shell_layers: Number(document.getElementById('sl-shell-layers').value),
+            speed: Number(document.getElementById('sl-speed').value),
+            elephant_foot: Number(document.getElementById('sl-elephant').value),
+            ironing: document.getElementById('sl-ironing').value,
+            supports: document.getElementById('sl-supports').value,
+            support_angle: Number(document.getElementById('sl-support-angle').value || 40),
+            adhesion: document.getElementById('sl-adhesion').value,
+            skirt_loops: Number(document.getElementById('sl-skirt-loops').value || 3),
+            brim_width: Number(document.getElementById('sl-brim-width').value || 5),
+            material: document.getElementById('sl-material').value,
+            nozzle_temp: Number(document.getElementById('sl-nozzle-temp').value || 215),
+            bed_temp: Number(document.getElementById('sl-bed-temp').value || 60),
+            rotate_x: Number(document.getElementById('sl-rx').value || 0),
+            rotate_y: Number(document.getElementById('sl-ry').value || 0),
+            rotate_z: Number(document.getElementById('sl-rz').value || 0),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Erreur slicing');
+        statusEl.innerHTML =
+          `<strong>Pret !</strong> ${escHtml(data.duration_str || '')} · ${escHtml(data.filament_g || '')}g · ${escHtml(data.layer_count || '')} couches ` +
+          `<span style="display:inline-flex;gap:6px;margin-left:10px;flex-wrap:wrap;">` +
+          `<button type="button" class="btn" id="res-upload-btn">Envoyer</button>` +
+          `<button type="button" class="btn primary" id="res-print-btn">Envoyer &amp; Imprimer</button>` +
+          `<a href="${escHtml(data.url)}" download="${escHtml(data.gcode)}" class="btn">Telecharger</a>` +
+          `</span>`;
+        document.getElementById('res-upload-btn').onclick = () => uploadToPrinter(currentProjectName, data.gcode, data.printer, false);
+        document.getElementById('res-print-btn').onclick = () => uploadToPrinter(currentProjectName, data.gcode, data.printer, true);
+        await refreshSlicesCache();
+        renderSliceHistory(currentProjectName, currentSliceTarget);
+      } catch (err) {
+        statusEl.className = 'slice-status error';
+        statusEl.textContent = `Erreur : ${err.message}`;
+      } finally {
+        runBtn.disabled = false;
+        runBtn.textContent = 'Generer le G-code';
+      }
+    };
+
+    async function loadProjects() {
+      const res = await fetch('/api/projects');
+      const data = await res.json();
+      projectListEl.innerHTML = '';
+
+      if (!data.projects.length) {
+        projectListEl.innerHTML = '<p style="color:var(--muted);font-size:13px;">Aucun projet trouve dans /projects.</p>';
+        return;
+      }
+
+      const hashParams = new URLSearchParams(location.hash.slice(1));
+      const wantedProj = hashParams.get('p');
+      const wantedView = hashParams.get('view') || '3d';
+      const wantedPart = hashParams.get('part');
+      const wantedGcode = hashParams.get('gcode');
+
+      let firstSelect = null;
+      let matchedSelect = null;
+      slicesCacheByProject = {};
+      const dlList = document.getElementById('imp-projects-list');
+      dlList.innerHTML = '';
+      data.projects.forEach((proj) => {
+        const opt = document.createElement('option');
+        opt.value = proj.name;
+        dlList.appendChild(opt);
+        slicesCacheByProject[proj.name] = proj.slices || [];
+
+        const parts = {};
+        const slicesByPart = {};
+        (proj.slices || []).forEach(s => {
+          slicesByPart[s.part] = slicesByPart[s.part] || [];
+          slicesByPart[s.part].push(s);
+        });
+        let assemblyPngUrl = null;
+        for (const f of proj.files) {
+          if (f.ext === '.gcode') continue;
+          if (f.name.endsWith('_assembly_preview.png')) {
+            assemblyPngUrl = f.url;
+            continue;
+          }
+          let base = f.name;
+          let key = f.ext;
+          if (f.name.endsWith('_preview.png')) {
+            base = f.name.slice(0, -'_preview.png'.length);
+            key = '_preview.png';
+          } else {
+            base = f.name.slice(0, -f.ext.length);
+          }
+          parts[base] = parts[base] || {};
+          parts[base][key] = f;
+        }
+
+        const stlEntries = Object.entries(parts).filter(([, m]) => m['.stl']);
+        if (!stlEntries.length) return;
+
+        const btn = document.createElement('button');
+        btn.className = 'part-btn';
+        btn.dataset.projectName = proj.name.toLowerCase();
+        const badge = stlEntries.length > 1 ? `${stlEntries.length} pieces` : '1 piece';
+        btn.innerHTML = `<span>${escHtml(proj.name)}</span><span style="font-size:11px;color:var(--muted)">${badge}</span>`;
+
+        if (stlEntries.length > 1) {
+          btn.onclick = () => selectAssembly(proj.name, parts, slicesByPart, assemblyPngUrl, btn);
+        } else {
+          const [baseName, filesMap] = stlEntries[0];
+          btn.onclick = () => selectSinglePart(proj.name, baseName, filesMap, slicesByPart[baseName], btn);
+        }
+
+        projectListEl.appendChild(btn);
+        if (!firstSelect) firstSelect = () => btn.click();
+        if (wantedProj && proj.name === wantedProj) matchedSelect = () => btn.click();
+      });
+
+      restoringHash = true;
+      if (matchedSelect) matchedSelect();
+      else if (firstSelect) firstSelect();
+
+      if (matchedSelect && wantedProj) {
+        if (wantedView === 'slicer' && wantedPart) {
+          openSlicerPage(wantedProj, wantedPart);
+        } else if (wantedView === 'gcode' && wantedGcode) {
+          if (wantedPart) currentSliceTarget = wantedPart;
+          await previewGcode(`/api/files/${encodeURIComponent(wantedProj)}/${encodeURIComponent(wantedGcode)}`, wantedGcode);
+        } else if (wantedView === 'png') {
+          setViewMode(true, false, false);
+        }
+      }
+      restoringHash = false;
+      syncUrlState();
+      filterProjects();
+    }
+
+    function filterProjects() {
+      const q = (searchInput.value || '').trim().toLowerCase();
+      document.querySelectorAll('#project-list .part-btn').forEach(btn => {
+        const name = btn.dataset.projectName || '';
+        btn.style.display = (!q || name.includes(q)) ? 'flex' : 'none';
+      });
+    }
+    searchInput.addEventListener('input', filterProjects);
+
+    measureBtn.onclick = () => {
+      measureMode = !measureMode;
+      measureBtn.classList.toggle('active', measureMode);
+      resetMeasure();
+    };
+    toggleViewBtn.onclick = () => setViewMode(!showingPng);
+    wireframeBtn.onclick = () => {
+      loadedParts.forEach(p => { p.mesh.material.wireframe = !p.mesh.material.wireframe; });
+    };
+    resetCamBtn.onclick = () => {
+      if (showingGcode && !gcodeBBox.isEmpty()) fitCamera(gcodeBBox);
+      else fitCamera(combinedBox);
+    };
+    document.getElementById('refresh-btn').onclick = loadProjects;
+    document.getElementById('toggle-import-btn').onclick = () => {
+      const box = document.getElementById('import-stl-box');
+      box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    };
+    document.getElementById('imp-file').onchange = (e) => {
+      const f = e.target.files[0];
+      const projInput = document.getElementById('imp-project');
+      if (f && !projInput.value.trim()) {
+        projInput.value = f.name.replace(/\.(stl|3mf|step|stp)$/i, '').replace(/[^a-zA-Z0-9_-]+/g, '_');
+      }
+    };
+    document.getElementById('imp-submit-btn').onclick = async () => {
+      const proj = document.getElementById('imp-project').value.trim();
+      const file = document.getElementById('imp-file').files[0];
+      const msgEl = document.getElementById('imp-msg');
+      if (!proj || !file) {
+        msgEl.textContent = 'Choisissez un nom de projet et un fichier .stl, .3mf, .step ou .stp.';
+        return;
+      }
+      const btn = document.getElementById('imp-submit-btn');
+      btn.disabled = true;
+      msgEl.textContent = 'Envoi : 0 %...';
+      try {
+        const send = (overwrite) => new Promise((resolve, reject) => {
+          const xhr = new XMLHttpRequest();
+          const qs = new URLSearchParams({ project: proj, filename: file.name, overwrite: String(overwrite) });
+          xhr.open('POST', `/api/import-stl?${qs.toString()}`);
+          xhr.timeout = 180000;
+          xhr.setRequestHeader('Content-Type', 'application/octet-stream');
+          xhr.upload.onprogress = (ev) => {
+            if (ev.lengthComputable) {
+              const pct = Math.round((ev.loaded / ev.total) * 100);
+              msgEl.textContent = pct < 100 ? `Envoi : ${pct} %...` : 'Traitement / extraction...';
+            }
+          };
+          xhr.onload = () => {
+            let data = {};
+            try { data = JSON.parse(xhr.responseText || '{}'); } catch (_) {}
+            resolve({ ok: xhr.status >= 200 && xhr.status < 300, status: xhr.status, data });
+          };
+          xhr.onerror = () => reject(new Error('Erreur reseau pendant l\'envoi'));
+          xhr.onabort = () => reject(new Error('Envoi annule'));
+          xhr.ontimeout = () => reject(new Error('Delai d\'envoi depasse'));
+          xhr.send(file);
+        });
+        let res = await send(false);
+        if (res.status === 409) {
+          if (!confirm(`${res.data.detail}\n\nVoulez-vous ecraser le fichier existant ?`)) {
+            msgEl.textContent = 'Import annule.';
+            return;
+          }
+          msgEl.textContent = 'Envoi (ecrasement)...';
+          res = await send(true);
+        }
+        const out = res.data;
+        if (!res.ok) throw new Error(out.detail || 'Erreur import');
+        msgEl.textContent = `Importe : ${out.project}/${out.filename}`;
+        document.getElementById('import-stl-box').style.display = 'none';
+        document.getElementById('imp-file').value = '';
+        history.replaceState(null, '', '#p=' + encodeURIComponent(out.project));
+        await loadProjects();
+      } catch (err) {
+        msgEl.textContent = `Erreur : ${err.message}`;
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    window.addEventListener('resize', resizeRenderer);
+    resizeRenderer();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+    loadPrinters().then(() => loadProjects());
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+  </script>
+  <div id="printers-modal" style="display:none;position:fixed;inset:0;z-index:100;background:rgba(2,6,23,0.75);align-items:center;justify-content:center;padding:16px;">
+    <div style="width:100%;max-width:480px;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px;box-shadow:0 20px 40px rgba(0,0,0,0.5);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <strong style="font-size:15px;">⚡ Statut & Alimentation Imprimantes</strong>
+        <div style="display:flex;gap:6px;">
+          <button class="btn-sm" id="printers-modal-refresh" title="Actualiser">↻</button>
+          <button class="btn-sm" id="printers-modal-close" title="Fermer">✕</button>
+        </div>
+      </div>
+      <div id="printers-modal-body"></div>
+    </div>
+  </div>
+</body>
+</html>

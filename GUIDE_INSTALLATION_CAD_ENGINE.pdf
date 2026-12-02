@@ -1,0 +1,588 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+2 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Length 5313 >>
+stream
+q
+0.060 0.090 0.160 rg
+0.00 773.89 595.28 68.00 re f
+Q
+q
+1.000 1.000 1.000 rg
+BT /F2 17 Tf 48.00 809.89 Td (CAD Engine - Guide d'installation) Tj ET
+Q
+q
+0.580 0.690 0.850 rg
+BT /F1 10 Tf 48.00 791.89 Td (CAO parametrique \(build123d\) + Viewer 3D Web + OrcaSlicer headless) Tj ET
+Q
+q
+0.150 0.450 0.850 rg
+48.00 739.89 4.00 15.00 re f
+Q
+q
+0.070 0.120 0.220 rg
+BT /F2 13 Tf 59.00 741.89 Td (1. Presentation de la stack) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F1 10.0 Tf 48.00 721.89 Td (CAD Engine est une suite Docker composee de 3 services legers pour concevoir des pieces 3D) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F1 10.0 Tf 48.00 707.89 Td (en Python \(build123d\), les visualiser et mesurer dans un navigateur \(Three.js\), les trancher) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F1 10.0 Tf 48.00 693.89 Td (avec OrcaSlicer CLI et, en option, les envoyer vers une imprimante Klipper/Moonraker.) Tj ET
+Q
+q
+0.100 0.150 0.250 rg
+BT /F2 10.0 Tf 52.00 675.89 Td (- cad-engine : ) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F1 10.0 Tf 130.00 675.89 Td (Environnement Python + build123d + export STEP/STL + apercu PNG 4 vues.) Tj ET
+Q
+q
+0.100 0.150 0.250 rg
+BT /F2 10.0 Tf 52.00 659.89 Td (- orca-slicer : ) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F1 10.0 Tf 135.20 659.89 Td (OrcaSlicer headless + API HTTP interne \(/slice, /import-stl, /delete\).) Tj ET
+Q
+q
+0.100 0.150 0.250 rg
+BT /F2 10.0 Tf 52.00 643.89 Td (- cad-web : ) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F1 10.0 Tf 114.40 643.89 Td (Portail web FastAPI \(port 8000\) : viewer 3D, mode Mesurer, apercu G-code.) Tj ET
+Q
+q
+0.150 0.450 0.850 rg
+48.00 617.89 4.00 15.00 re f
+Q
+q
+0.070 0.120 0.220 rg
+BT /F2 13 Tf 59.00 619.89 Td (2. Prerequis serveur) Tj ET
+Q
+q
+0.100 0.150 0.250 rg
+BT /F2 10.0 Tf 52.00 599.89 Td (- Systeme : ) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F1 10.0 Tf 114.40 599.89 Td (Serveur Linux \(Ubuntu / Debian\) avec architecture x86_64.) Tj ET
+Q
+q
+0.100 0.150 0.250 rg
+BT /F2 10.0 Tf 52.00 583.89 Td (- Docker : ) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F1 10.0 Tf 109.20 583.89 Td (Docker Engine + Docker Compose v2.24 ou plus recent \(docker compose version\).) Tj ET
+Q
+q
+0.100 0.150 0.250 rg
+BT /F2 10.0 Tf 52.00 567.89 Td (- Disque : ) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F1 10.0 Tf 109.20 567.89 Td (Environ 4 a 5 Go libres pour les images Docker \(build123d + OrcaSlicer\).) Tj ET
+Q
+q
+0.100 0.150 0.250 rg
+BT /F2 10.0 Tf 52.00 551.89 Td (- Reseau : ) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F1 10.0 Tf 109.20 551.89 Td (Acces au port 8000 en local, ou reverse proxy \(Traefik / Nginx\).) Tj ET
+Q
+q
+0.150 0.450 0.850 rg
+48.00 525.89 4.00 15.00 re f
+Q
+q
+0.070 0.120 0.220 rg
+BT /F2 13 Tf 59.00 527.89 Td (3. Recuperation des fichiers) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F1 10.0 Tf 48.00 507.89 Td (Clone ou copie le dossier cad-engine sur ton serveur et cree un dossier pour tes projets 3D) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F1 10.0 Tf 48.00 493.89 Td (:) Tj ET
+Q
+q
+0.950 0.960 0.980 rg
+0.820 0.850 0.900 RG 0.6 w
+48.00 417.89 499.28 64.00 re B
+Q
+q
+0.120 0.160 0.220 rg
+BT /F3 8.8 Tf 58.00 467.89 Td (mkdir -p /opt/cad && cd /opt/cad) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F3 8.8 Tf 58.00 455.39 Td (git clone <URL_DU_DEPOT_CAD_ENGINE> cad-engine) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F3 8.8 Tf 58.00 442.89 Td (mkdir -p /opt/cad/cad-projects) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F3 8.8 Tf 58.00 430.39 Td (cd /opt/cad/cad-engine) Tj ET
+Q
+q
+0.150 0.450 0.850 rg
+48.00 397.89 4.00 15.00 re f
+Q
+q
+0.070 0.120 0.220 rg
+BT /F2 13 Tf 59.00 399.89 Td (4. Configuration \(.env et printers.json\)) Tj ET
+Q
+q
+0.140 0.240 0.400 rg
+BT /F2 10.8 Tf 48.00 375.89 Td (4.1. Fichier .env) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F1 10.0 Tf 48.00 360.89 Td (Copie le modele .env.example vers .env puis adapte les chemins :) Tj ET
+Q
+q
+0.950 0.960 0.980 rg
+0.820 0.850 0.900 RG 0.6 w
+48.00 322.39 499.28 26.50 re B
+Q
+q
+0.120 0.160 0.220 rg
+BT /F3 8.8 Tf 58.00 334.89 Td (cp .env.example .env) Tj ET
+Q
+q
+0.950 0.960 0.980 rg
+0.820 0.850 0.900 RG 0.6 w
+48.00 216.89 499.28 101.50 re B
+Q
+q
+0.120 0.160 0.220 rg
+BT /F3 8.8 Tf 58.00 304.39 Td (# Chemins sur ton serveur) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F3 8.8 Tf 58.00 291.89 Td (PROJECTS_DIR=/opt/cad/cad-projects) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F3 8.8 Tf 58.00 279.39 Td (CAD_ENGINE_DIR=/opt/cad/cad-engine) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F3 8.8 Tf 58.00 266.89 Td (PRINTERS_CONFIG_HOST=/opt/cad/cad-engine/printers.json) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F3 8.8 Tf 58.00 254.39 Td () Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F3 8.8 Tf 58.00 241.89 Td (# Optionnel : nom de domaine si tu utilises Traefik) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F3 8.8 Tf 58.00 229.39 Td (CAD_HOST=cad.mon-domaine.fr) Tj ET
+Q
+q
+0.140 0.240 0.400 rg
+BT /F2 10.8 Tf 48.00 202.89 Td (4.2. Fichier printers.json) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F1 10.0 Tf 48.00 187.89 Td (Copie printers.example.json vers printers.json pour declarer tes imprimantes :) Tj ET
+Q
+q
+0.950 0.960 0.980 rg
+0.820 0.850 0.900 RG 0.6 w
+48.00 149.39 499.28 26.50 re B
+Q
+q
+0.120 0.160 0.220 rg
+BT /F3 8.8 Tf 58.00 161.89 Td (cp printers.example.json printers.json) Tj ET
+Q
+q 0.82 0.85 0.90 RG 0.5 w 48 36 m 547.28 36 l S Q
+q 0.45 0.50 0.58 rg BT /F1 8.5 Tf 48 22 Td (Guide Installation CAD Engine \(build123d + OrcaSlicer + Viewer 3D\)) Tj ET Q
+q 0.45 0.50 0.58 rg BT /F1 8.5 Tf 505 22 Td (Page 1/3) Tj ET Q
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 10 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 4 0 R >>
+endobj
+6 0 obj
+<< /Length 5399 >>
+stream
+q
+0.950 0.960 0.980 rg
+0.820 0.850 0.900 RG 0.6 w
+48.00 565.39 499.28 226.50 re B
+Q
+q
+0.120 0.160 0.220 rg
+BT /F3 8.8 Tf 58.00 777.89 Td ({) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F3 8.8 Tf 58.00 765.39 Td (  "printers": [) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F3 8.8 Tf 58.00 752.89 Td (    {) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F3 8.8 Tf 58.00 740.39 Td (      "id": "ma_imprimante",) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F3 8.8 Tf 58.00 727.89 Td (      "name": "Ma Creality K1C",) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F3 8.8 Tf 58.00 715.39 Td (      "short_name": "K1C",) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F3 8.8 Tf 58.00 702.89 Td (      "profile": "k1c.json",) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F3 8.8 Tf 58.00 690.39 Td (      "accelerations": {) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F3 8.8 Tf 58.00 677.89 Td (        "default": 10000,) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F3 8.8 Tf 58.00 665.39 Td (        "outer_wall": 5000,) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F3 8.8 Tf 58.00 652.89 Td (        "inner_wall": 8000,) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F3 8.8 Tf 58.00 640.39 Td (        "travel": 12000) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F3 8.8 Tf 58.00 627.89 Td (      },) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F3 8.8 Tf 58.00 615.39 Td (      "moonraker_url": "http://192.168.1.50:7125") Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F3 8.8 Tf 58.00 602.89 Td (    }) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F3 8.8 Tf 58.00 590.39 Td (  ]) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F3 8.8 Tf 58.00 577.89 Td (}) Tj ET
+Q
+q
+0.930 0.960 1.000 rg
+0.450 0.650 0.920 RG 0.8 w
+48.00 498.39 499.28 63.00 re B
+Q
+q
+0.100 0.300 0.620 rg
+BT /F2 9.8 Tf 58.00 546.39 Td (Mode sans Moonraker / sans domotique) Tj ET
+Q
+q
+0.120 0.180 0.280 rg
+BT /F1 9.3 Tf 58.00 532.39 Td (Si tu laisses moonraker_url vide \(ou absent\) et que tu ne configures pas de bloc) Tj ET
+Q
+q
+0.120 0.180 0.280 rg
+BT /F1 9.3 Tf 58.00 519.39 Td (power/Jeedom, le portail fonctionne normalement : tu pourras slicer tes pieces et) Tj ET
+Q
+q
+0.120 0.180 0.280 rg
+BT /F1 9.3 Tf 58.00 506.39 Td (telecharger les .gcode.) Tj ET
+Q
+q
+0.140 0.240 0.400 rg
+BT /F2 10.8 Tf 48.00 484.39 Td (4.3. Ajouter ton propre profil OrcaSlicer) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F1 10.0 Tf 48.00 469.39 Td (Les profils d'imprimante sont stockes dans slicer/profiles/. Deux profils Creality \(k1c.json) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F1 10.0 Tf 48.00 455.39 Td (et ender3_v3.json\) sont fournis. Pour une autre imprimante \(Prusa, Bambu, Voron...\), exporte) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F1 10.0 Tf 48.00 441.39 Td (ton profil machine depuis OrcaSlicer PC au format .json, place-le dans slicer/profiles/ et) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F1 10.0 Tf 48.00 427.39 Td (indique son nom de fichier dans le champ "profile" de printers.json.) Tj ET
+Q
+q
+0.150 0.450 0.850 rg
+48.00 399.39 4.00 15.00 re f
+Q
+q
+0.070 0.120 0.220 rg
+BT /F2 13 Tf 59.00 401.39 Td (5. Demarrage de la stack) Tj ET
+Q
+q
+0.140 0.240 0.400 rg
+BT /F2 10.8 Tf 48.00 377.39 Td (Option A : Demarrage simple en local \(port 8000, sans Traefik\)) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F1 10.0 Tf 48.00 362.39 Td (Utilise le fichier compose.local.example.yaml fourni en surcouche :) Tj ET
+Q
+q
+0.950 0.960 0.980 rg
+0.820 0.850 0.900 RG 0.6 w
+48.00 323.89 499.28 26.50 re B
+Q
+q
+0.120 0.160 0.220 rg
+BT /F3 8.8 Tf 58.00 336.39 Td (docker compose -f compose.yaml -f compose.local.example.yaml up -d --build) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F1 10.0 Tf 48.00 313.89 Td (Ouvre ensuite http://<IP_DE_TON_SERVEUR>:8000 dans ton navigateur.) Tj ET
+Q
+q
+0.140 0.240 0.400 rg
+BT /F2 10.8 Tf 48.00 291.89 Td (Option B : Demarrage derriere Traefik) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F1 10.0 Tf 48.00 276.89 Td (Si tu as deja Traefik sur un reseau Docker externe nomme 'proxy' avec un resolver) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F1 10.0 Tf 48.00 262.89 Td ('letsencrypt' et un middleware 'auth@file', lance simplement :) Tj ET
+Q
+q
+0.950 0.960 0.980 rg
+0.820 0.850 0.900 RG 0.6 w
+48.00 224.39 499.28 26.50 re B
+Q
+q
+0.120 0.160 0.220 rg
+BT /F3 8.8 Tf 58.00 236.89 Td (docker compose up -d --build) Tj ET
+Q
+q
+0.150 0.450 0.850 rg
+48.00 204.39 4.00 15.00 re f
+Q
+q
+0.070 0.120 0.220 rg
+BT /F2 13 Tf 59.00 206.39 Td (6. Creer ton premier projet 3D) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F1 10.0 Tf 48.00 186.39 Td (Chaque projet vit dans un sous-dossier de PROJECTS_DIR \(ex. /opt/cad/cad-) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F1 10.0 Tf 48.00 172.39 Td (projects/cube_test/\) avec un script design.py qui appelle export_part\(...\) :) Tj ET
+Q
+q
+0.950 0.960 0.980 rg
+0.820 0.850 0.900 RG 0.6 w
+48.00 71.39 499.28 89.00 re B
+Q
+q
+0.120 0.160 0.220 rg
+BT /F3 8.8 Tf 58.00 146.39 Td (from pathlib import Path) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F3 8.8 Tf 58.00 133.89 Td (from build123d import Box) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F3 8.8 Tf 58.00 121.39 Td (from cad_engine.export import export_part) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F3 8.8 Tf 58.00 108.89 Td () Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F3 8.8 Tf 58.00 96.39 Td (piece = Box\(30, 20, 10\)) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F3 8.8 Tf 58.00 83.89 Td (export_part\(piece, "cube_test", output_dir=Path\(__file__\).parent / "output"\)) Tj ET
+Q
+q 0.82 0.85 0.90 RG 0.5 w 48 36 m 547.28 36 l S Q
+q 0.45 0.50 0.58 rg BT /F1 8.5 Tf 48 22 Td (Guide Installation CAD Engine \(build123d + OrcaSlicer + Viewer 3D\)) Tj ET Q
+q 0.45 0.50 0.58 rg BT /F1 8.5 Tf 505 22 Td (Page 2/3) Tj ET Q
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 10 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 6 0 R >>
+endobj
+8 0 obj
+<< /Length 2731 >>
+stream
+q
+0.120 0.160 0.220 rg
+BT /F1 10.0 Tf 48.00 785.89 Td (Execute ensuite le script dans le conteneur cad-engine :) Tj ET
+Q
+q
+0.950 0.960 0.980 rg
+0.820 0.850 0.900 RG 0.6 w
+48.00 747.39 499.28 26.50 re B
+Q
+q
+0.120 0.160 0.220 rg
+BT /F3 8.8 Tf 58.00 759.89 Td (docker exec cad-engine python3 /projects/cube_test/design.py) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F1 10.0 Tf 48.00 737.39 Td (Le script genere automatiquement output/cube_test.step, output/cube_test.stl et) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F1 10.0 Tf 48.00 723.39 Td (output/cube_test_preview.png. Actualise l'interface web pour la voir en 3D et la slicer !) Tj ET
+Q
+q
+0.150 0.450 0.850 rg
+48.00 695.39 4.00 15.00 re f
+Q
+q
+0.070 0.120 0.220 rg
+BT /F2 13 Tf 59.00 697.39 Td (7. Verification & Tests automatises) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F1 10.0 Tf 48.00 677.39 Td (Une suite de tests permet de verifier que toute la stack fonctionne correctement :) Tj ET
+Q
+q
+0.950 0.960 0.980 rg
+0.820 0.850 0.900 RG 0.6 w
+48.00 588.89 499.28 76.50 re B
+Q
+q
+0.120 0.160 0.220 rg
+BT /F3 8.8 Tf 58.00 651.39 Td (# Tests unitaires et API \(avec mocks\)) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F3 8.8 Tf 58.00 638.89 Td (python3 tests/run_all.py) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F3 8.8 Tf 58.00 626.39 Td () Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F3 8.8 Tf 58.00 613.89 Td (# Tests complets incluant le slicing E2E reel sur la stack en cours) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F3 8.8 Tf 58.00 601.39 Td (python3 tests/run_all.py --live) Tj ET
+Q
+q
+0.150 0.450 0.850 rg
+48.00 568.89 4.00 15.00 re f
+Q
+q
+0.070 0.120 0.220 rg
+BT /F2 13 Tf 59.00 570.89 Td (8. Commandes utiles \(exploitation\)) Tj ET
+Q
+q
+0.100 0.150 0.250 rg
+BT /F2 10.0 Tf 52.00 550.89 Td (- Voir l'etat des conteneurs : ) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F1 10.0 Tf 213.20 550.89 Td (docker compose ps) Tj ET
+Q
+q
+0.100 0.150 0.250 rg
+BT /F2 10.0 Tf 52.00 534.89 Td (- Consulter les logs : ) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F1 10.0 Tf 171.60 534.89 Td (docker compose logs -f cad-web orca-slicer) Tj ET
+Q
+q
+0.100 0.150 0.250 rg
+BT /F2 10.0 Tf 52.00 518.89 Td (- Appliquer une modif de printers.json : ) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F1 10.0 Tf 265.20 518.89 Td (docker compose up -d \(ou restart cad-web orca-) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F1 10.0 Tf 58.00 504.89 Td (slicer\)) Tj ET
+Q
+q
+0.100 0.150 0.250 rg
+BT /F2 10.0 Tf 52.00 488.89 Td (- Mettre a jour les images : ) Tj ET
+Q
+q
+0.120 0.160 0.220 rg
+BT /F1 10.0 Tf 202.80 488.89 Td (docker compose up -d --build) Tj ET
+Q
+q 0.82 0.85 0.90 RG 0.5 w 48 36 m 547.28 36 l S Q
+q 0.45 0.50 0.58 rg BT /F1 8.5 Tf 48 22 Td (Guide Installation CAD Engine \(build123d + OrcaSlicer + Viewer 3D\)) Tj ET Q
+q 0.45 0.50 0.58 rg BT /F1 8.5 Tf 505 22 Td (Page 3/3) Tj ET Q
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 10 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 8 0 R >>
+endobj
+10 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R 9 0 R] /Count 3 >>
+endobj
+11 0 obj
+<< /Type /Catalog /Pages 10 0 R >>
+endobj
+xref
+0 12
+0000000000 65535 f 
+0000000015 00000 n 
+0000000112 00000 n 
+0000000214 00000 n 
+0000000309 00000 n 
+0000005674 00000 n 
+0000005827 00000 n 
+0000011278 00000 n 
+0000011431 00000 n 
+0000014214 00000 n 
+0000014367 00000 n 
+0000014437 00000 n 
+trailer
+<< /Size 12 /Root 11 0 R >>
+startxref
+14488
+%%EOF
